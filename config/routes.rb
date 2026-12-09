@@ -46,7 +46,8 @@ as: :teacher_classroom_questions
   resources :bookmarks
 
   # トップページ
-  root "questions#index"
+  # トップページ
+root "sessions#new"
 
   # 教師側：質問削除
   delete "teacher_mypage/:id",

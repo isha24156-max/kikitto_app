@@ -47,3 +47,25 @@ document.addEventListener("turbo:load", () => {
         deleteModal.hidden = true;
     });
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const logoutForm = document.querySelector("#logout-form");
+    const logoutModal = document.querySelector("#logout-modal");
+    const cancelLogout = document.querySelector("#cancel-logout");
+    const confirmLogout = document.querySelector("#confirm-logout");
+
+    if (!logoutForm || !logoutModal) return;
+
+    logoutForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        logoutModal.hidden = false;
+    });
+
+    cancelLogout.addEventListener("click", () => {
+        logoutModal.hidden = true;
+    });
+
+    confirmLogout.addEventListener("click", () => {
+        logoutForm.submit();
+    });
+});
