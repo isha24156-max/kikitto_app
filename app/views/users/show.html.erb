@@ -1,30 +1,45 @@
-<p style="color: green"><%= notice %></p>
+<div class="user-detail-container">
+  <% if notice.present? %>
+    <p class="flash-notice"><%= notice %></p>
+  <% end %>
 
-<div>
-  <p>
-    <strong>ID:</strong>
-    <%= @user.mail %>
-  </p>
+  <div class="detail-header">
+    <h1>ユーザー詳細</h1>
+    <span class="role-badge"><%= @user.teacher? ? "教師" : "生徒" %></span>
+  </div>
 
-  <p>
-    <strong>Name:</strong>
-    <%= @user.name %>
-  </p>
+  <div class="detail-card">
+    <dl class="detail-list">
+      <div class="detail-row">
+        <dt>ID</dt>
+        <dd class="detail-mail"><%= @user.mail %></dd>
+      </div>
 
-  <p>
-    <strong>Role:</strong>
-    <%= @user.teacher? ? "教師" : "生徒" %>
-  </p>
+      <div class="detail-row">
+        <dt>Name</dt>
+        <dd class="detail-name"><%= @user.name %></dd>
+      </div>
 
-  <p>
-    <strong>Password:</strong>
-    ••••••••
-  </p>
-</div>
+      <div class="detail-row">
+        <dt>Role</dt>
+        <dd><%= @user.teacher? ? "教師" : "生徒" %></dd>
+      </div>
 
-<div>
-  <%= link_to "Edit this user", edit_user_path(@user) %> |
-  <%= link_to "Back to users", users_path %>
+      <div class="detail-row">
+        <dt>Password</dt>
+        <dd class="detail-password">••••••••</dd>
+      </div>
+    </dl>
+  </div>
 
-  <%= button_to "Destroy this user", @user, method: :delete %>
+  <div class="detail-actions">
+    <div class="actions-left">
+      <%= link_to "ユーザー情報編集", edit_user_path(@user), class: "btn btn-primary" %>
+      <%= link_to "ユーザー一覧に戻る", users_path, class: "btn btn-secondary" %>
+    </div>
+
+    <div class="actions-right">
+      <%= button_to "ユーザー削除", @user, method: :delete, class: "btn btn-danger" %>
+    </div>
+  </div>
 </div>
