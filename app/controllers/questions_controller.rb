@@ -64,6 +64,13 @@ def create
   end
 
   if @question.save
+    ActionCable.server.broadcast(
+      "questions_#{@question.grade_course_subject_id}",
+      {
+        question_id: @question.id
+      }
+    )
+  
     image_upload_error = false
 
     if uploaded_image.present?

@@ -99,4 +99,4 @@ if (!window.teacherDeleteModalInitialized) {
       }
     });
   }
-  
+  import "channels"

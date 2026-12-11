@@ -100,6 +100,13 @@
 
 </div>
 
+  <% if @grade_course_subject.present? %>
+    <div
+      id="questions-channel"
+      data-grade-course-subject-id="<%= @grade_course_subject.id %>">
+    </div>
+  <% end %>
+
   <!-- 質問一覧 -->
   <table class="questions-table">
     <thead>
