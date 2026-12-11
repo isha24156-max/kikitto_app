@@ -2068,3 +2068,28 @@ body.questions.classroom .question-list-image {
     margin: 0 0 6px 0 !important;
     border-radius: 8px;
 }
+
+/* 回答状況 */
+
+body.questions.classroom .answer-status-cell {
+    text-align: center;
+    white-space: nowrap;
+  }
+  
+  body.questions.classroom .answer-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  body.questions.classroom .answer-status.answered {
+    color: #24734b;
+    background-color: #dff4e8;
+  }
+  
+  body.questions.classroom .answer-status.unanswered {
+    color: #9a6b20;
+    background-color: #fff0d5;
+  }

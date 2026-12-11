@@ -110,12 +110,13 @@
   <!-- 質問一覧 -->
   <table class="questions-table">
     <thead>
-      <tr>
-        <th>日付</th>
-        <th>内容</th>
-        <th>ブクマ</th>
-      </tr>
-    </thead>
+  <tr>
+    <th>日付</th>
+    <th>内容</th>
+    <th>回答状況</th>
+    <th>ブックマーク</th>
+  </tr>
+</thead>
 
     <tbody>
       <% @questions.each do |question| %>
@@ -161,6 +162,14 @@
 
 </td>
 
+<!-- 回答状況 -->
+<td class="answer-status-cell">
+  <% if question.answers.exists? %>
+    <span class="answer-status answered">回答済み</span>
+  <% else %>
+    <span class="answer-status unanswered">未回答</span>
+  <% end %>
+</td>
 
 
           <!-- ブックマーク -->

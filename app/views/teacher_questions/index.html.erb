@@ -117,8 +117,23 @@
             <%= question.deadline %>
           </td>
 
-          <!-- 質問内容 -->
-          <td>
+         
+          <!-- 質問内容と画像 -->
+          <td class="teacher-question-content-cell">
+
+            <!-- Cloudinaryの画像 -->
+            <%= image_tag(
+                  Cloudinary::Utils.cloudinary_url(
+                    "kikitto_questions/questions/#{question.id}",
+                    secure: true
+                  ),
+                  alt: "質問に添付された画像",
+                  loading: "lazy",
+                  onerror: "this.remove()",
+                  style: "display: block; width: 100px; height: 70px; max-width: 100px; object-fit: cover; margin: 0 0 6px 0; border-radius: 8px;"
+                ) %>
+
+            <!-- 質問内容 -->
             <%= link_to new_answer_path(
                   question_id: question.id,
                   from: "teacher",
@@ -132,6 +147,7 @@
                 class: "teacher-question-content-link" do %>
               <%= question.q_content %>
             <% end %>
+
           </td>
 
           <!-- 回答状況 -->
