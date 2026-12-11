@@ -566,3 +566,85 @@
     gap: 10px;
   }
 }
+
+/* =========================
+回答フォームの画像追加
+========================= */
+
+.answer-image-area {
+  width: 100%;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+.answer-image-label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #526782;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.answer-image-input {
+  display: block;
+  width: 100%;
+  padding: 10px;
+
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+
+  background-color: #f7faff;
+  color: #526782;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  box-sizing: border-box;
+}
+
+/* =========================
+回答一覧の画像表示
+========================= */
+
+.answer-image-display {
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+.answer-image {
+  display: block;
+
+  max-width: 200px;
+  max-height: 200px;
+
+  width: auto;
+  height: auto;
+
+  object-fit: contain;
+
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+}
+
+/* =========================
+スマートフォンの画像表示
+========================= */
+
+@media (max-width: 600px) {
+
+  .answer-image-area {
+    margin-top: 12px;
+  }
+
+  .answer-image-input {
+    font-size: 12px;
+    padding: 8px;
+  }
+
+  .answer-image {
+    max-width: 150px;
+    max-height: 150px;
+  }
+
+}

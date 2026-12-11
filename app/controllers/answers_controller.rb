@@ -121,7 +121,8 @@ end
   def answer_params
     params.require(:answer).permit(
       :ans_content,
-      :question_id
+      :question_id,
+      :image
     )
   end
 end
