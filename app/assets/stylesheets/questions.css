@@ -1921,3 +1921,119 @@ body.questions.index .home-container .mypage-icon-button:hover {
 body.questions.index .home-container .mypage-icon-button svg {
     stroke: #4285ee;
 }
+
+
+/* =========================
+   質問追加画面：画像選択
+========================= */
+
+body.questions.new .question-image-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    margin-top: 22px;
+}
+
+body.questions.new .question-image-field label {
+    color: #263d5c;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+/* ファイル選択 */
+body.questions.new #question-image-input {
+    width: 100%;
+    color: #60758d;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+body.questions.new #question-image-input::file-selector-button {
+    margin-right: 12px;
+    padding: 10px 18px;
+    color: #ffffff;
+    background: #4285ee;
+    border: none;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+body.questions.new #question-image-input::file-selector-button:hover {
+    background: #286bd0;
+}
+
+/* 画像プレビュー */
+body.questions.new #question-image-preview-area {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 320px;
+    margin-top: 5px;
+    padding: 10px;
+    background: #f5f9ff;
+    border: 1px solid #dce8f6;
+    border-radius: 12px;
+}
+
+body.questions.new #question-image-preview-area[hidden] {
+    display: none !important;
+}
+
+body.questions.new #question-image-preview {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* 投稿ボタンとの間隔 */
+body.questions.new .question-form-submit {
+    margin-top: 28px;
+}
+
+/* スマートフォン */
+@media (max-width: 600px) {
+    body.questions.new #question-image-input {
+        font-size: 12px;
+    }
+
+    body.questions.new #question-image-preview-area {
+        max-width: 100%;
+    }
+}
+
+
+/* 画像プレビューの削除ボタン */
+body.questions.new #question-image-preview-area {
+    position: relative;
+}
+
+body.questions.new #question-image-remove {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 2;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    background: rgba(40, 55, 75, 0.8);
+    border: none;
+    border-radius: 50%;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+body.questions.new #question-image-remove:hover {
+    background: #e04b4b;
+}

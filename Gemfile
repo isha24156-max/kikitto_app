@@ -59,4 +59,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem 'kaminari'
+gem "kaminari"
+
+gem "cloudinary"
+gem "dotenv-rails", groups: [ :development, :test ]

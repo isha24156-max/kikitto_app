@@ -1,5 +1,10 @@
 class SessionsController < ApplicationController
   def new
+    if current_user
+      redirect_to(
+        current_user.teacher? ? teacher_questions_select_path : questions_path
+      )
+    end
   end
 
   def create

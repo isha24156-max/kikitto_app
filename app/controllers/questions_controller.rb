@@ -31,51 +31,74 @@ class QuestionsController < ApplicationController
 # 質問の新規作成
 # 質問の新規作成
 # 質問の新規作成
+
+
 def create
-  # ログインしていなければログイン画面へ
   unless logged_in?
     redirect_to login_path, alert: "ログインしてください。"
     return
   end
 
   @question = Question.new(question_params)
-
-  # 投稿した日付を自動設定
   @question.deadline = Date.current
-
-  # ログイン中のユーザーIDを自動設定
   @question.user_id = current_user.id
 
-  # 選択された学年・クラス・教科を設定
   if @grade_course_subject.present?
     @question.grade_course_subject_id = @grade_course_subject.id
   end
 
-  respond_to do |format|
-    if @question.save
-      format.html do
-        redirect_to classroom_questions_path(
-          grade: @grade,
-          classroom: @classroom,
-          subject: @subject_number
-        ), notice: "質問を作成しました。"
-      end
+  uploaded_image = params.dig(:question, :question_image)
 
-      format.json do
-        render :show, status: :created, location: @question
-      end
-    else
-      format.html do
-        render :new, status: :unprocessable_entity
-      end
+  if uploaded_image.present?
+    unless uploaded_image.content_type.to_s.start_with?("image/")
+      @question.errors.add(:base, "画像ファイルを選択してください。")
+      render :new, status: :unprocessable_entity
+      return
+    end
 
-      format.json do
-        render json: @question.errors,
-               status: :unprocessable_entity
-      end
+    if uploaded_image.size > 10.megabytes
+      @question.errors.add(:base, "画像は10MB以内にしてください。")
+      render :new, status: :unprocessable_entity
+      return
     end
   end
+
+  if @question.save
+    image_upload_error = false
+
+    if uploaded_image.present?
+      begin
+        Cloudinary::Uploader.upload(
+          uploaded_image.tempfile.path,
+          public_id: "kikitto_questions/questions/#{@question.id}",
+          overwrite: true,
+          resource_type: "image"
+        )
+      rescue StandardError => e
+        Rails.logger.error "画像アップロード失敗: #{e.message}"
+        image_upload_error = true
+      end
+    end
+
+    if image_upload_error
+      redirect_to classroom_questions_path(
+        grade: @grade,
+        classroom: @classroom,
+        subject: @subject_number
+      ), alert: "質問は投稿しましたが、画像を保存できませんでした。"
+    else
+      redirect_to classroom_questions_path(
+        grade: @grade,
+        classroom: @classroom,
+        subject: @subject_number
+      ), notice: "質問を作成しました。"
+    end
+  else
+    render :new, status: :unprocessable_entity
+  end
 end
+
+
 
   def update
     respond_to do |format|
