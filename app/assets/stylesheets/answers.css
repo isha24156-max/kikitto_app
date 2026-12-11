@@ -25,17 +25,13 @@
   align-items: center;
   justify-content: center;
   position: relative;
-
   width: calc(100% + 40px);
   max-width: 1200px;
   height: 45px;
-
   flex-shrink: 0;
   margin: 0 -20px 20px;
-
   background-color: #f3f7fc;
   color: #344966;
-
   box-sizing: border-box;
 }
 
@@ -48,7 +44,6 @@
 .back-button {
   position: absolute;
   left: 12px;
-
   color: #3889e8;
   text-decoration: none;
   font-size: 24px;
@@ -60,27 +55,20 @@
 
 .question-area {
   position: relative;
-
   width: 90%;
   max-width: 1000px;
   min-height: 140px;
-
   margin: 0 auto 10px;
   padding: 10px;
-
   border: 1px solid #dce7f5;
   border-radius: 12px;
-
   background-color: #ffffff;
-
   box-shadow: 0 2px 8px rgba(50, 90, 140, 0.05);
-
   box-sizing: border-box;
 }
 
 .question-label {
   margin-bottom: 8px;
-
   color: #526782;
   font-size: 14px;
 }
@@ -88,7 +76,6 @@
 .question-content {
   min-height: 40px;
   overflow-wrap: anywhere;
-
   color: #344966;
 }
 
@@ -100,7 +87,6 @@
   position: absolute;
   right: 10px;
   bottom: 8px;
-
   color: #8495aa;
   font-size: 12px;
 }
@@ -112,79 +98,54 @@
 .answer-list-area {
   width: 90%;
   max-width: 1000px;
-
   margin: 0 auto;
-
   box-sizing: border-box;
 }
 
 .answer-table {
   width: 100%;
-
   border-collapse: separate;
   border-spacing: 0;
-
   table-layout: fixed;
-
   border: 1px solid #dce7f5;
   border-radius: 10px;
-
   overflow: hidden;
-
   background-color: #ffffff;
-
   font-size: 14px;
 }
-
-/* 表の縦線・横線 */
 
 .answer-table th,
 .answer-table td {
   border: none;
   border-bottom: 1px solid #e5edf6;
   padding: 10px;
-
   text-align: left;
   vertical-align: middle;
-
   overflow-wrap: anywhere;
-
   box-sizing: border-box;
 }
 
-/* 表の見出し */
-
 .answer-table th {
   height: 35px;
-
   background-color: #e8f2ff;
   color: #526d8c;
-
   font-weight: 600;
 }
-
-/* 日付の列 */
 
 .answer-table th:first-child,
 .answer-table td:first-child {
   width: 90px;
 }
 
-/* 操作列 */
-
 .answer-table .delete-column {
   width: 90px;
   text-align: center;
 }
 
-/* 回答内容 */
-
 .answer-table td {
   background-color: #ffffff;
   color: #526782;
 }
-
-/* simple_formatで生成される段落の余白 */
 
 .answer-table td p {
   margin: 0 0 8px;
@@ -194,19 +155,13 @@
   margin-bottom: 0;
 }
 
-/* 最後の行 */
-
 .answer-table tr:last-child td {
   border-bottom: none;
 }
 
-/* 回答がない場合 */
-
 .empty-message {
   height: 75px;
-
   text-align: center !important;
-
   color: #8193aa;
   background-color: #ffffff;
 }
@@ -219,46 +174,33 @@
   display: flex;
   justify-content: center;
   align-items: center;
-
   gap: 12px;
   margin: 20px auto 0;
 }
-
-/* ページ番号のまとまり */
 
 #page-numbers {
   display: flex;
   justify-content: center;
   align-items: center;
-
   gap: 12px;
 }
-
-/* 前へ・次へ・ページ番号 */
 
 .page-button,
 .page-number {
   display: flex;
   justify-content: center;
   align-items: center;
-
   min-width: 35px;
   height: 25px;
   padding: 0 8px;
-
   border: 1px solid #dce7f5;
   border-radius: 7px;
-
   background-color: #ffffff;
   color: #526782;
-
   font-size: 14px;
   cursor: pointer;
-
   box-sizing: border-box;
 }
-
-/* 選択中のページ */
 
 .page-number.active {
   background-color: #3889e8;
@@ -266,14 +208,10 @@
   color: #ffffff;
 }
 
-/* 移動できない場合 */
-
 .page-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
-
-/* ホバー時 */
 
 .page-button:not(:disabled):hover,
 .page-number:hover {
@@ -289,24 +227,18 @@
   right: 30px;
   bottom: 30px;
   z-index: 5;
-
   display: flex;
   justify-content: center;
   align-items: center;
-
   width: 50px;
   height: 50px;
   padding: 0;
-
   border: none;
   border-radius: 50%;
-
   background-color: #3889e8;
   color: #ffffff;
-
   font-size: 28px;
   cursor: pointer;
-
   box-shadow: 0 3px 8px rgba(50, 90, 140, 0.18);
 }
 
@@ -323,36 +255,24 @@
   top: 50%;
   left: 50%;
   z-index: 10;
-
   transform: translate(-50%, -50%);
-
   width: 90%;
   max-width: 640px;
   max-height: 85vh;
-
   overflow-y: auto;
-
   margin: 0;
   padding: 25px;
-
   border: 1px solid #dce7f5;
   border-radius: 12px;
-
   background-color: #ffffff;
-
   box-shadow: 0 4px 15px rgba(50, 90, 140, 0.12);
-
   box-sizing: border-box;
 }
-
-/* hiddenを優先 */
 
 #answer-form-area[hidden],
 #open-answer[hidden] {
   display: none !important;
 }
-
-/* 入力エリア */
 
 .answer-input-area {
   width: 100%;
@@ -361,64 +281,45 @@
 .answer-label {
   display: block;
   margin-bottom: 10px;
-
   color: #526782;
   font-size: 15px;
 }
 
-/* 回答入力欄 */
-
 .answer-textarea {
   display: block;
-
   width: 100%;
   min-height: 180px;
   padding: 12px;
-
   border: 1px solid #dce7f5;
   border-radius: 9px;
-
   background-color: #f7faff;
   color: #344966;
-
   font-family: inherit;
   font-size: 15px;
-
   resize: vertical;
-
   box-sizing: border-box;
 }
 
 .answer-textarea:focus {
   outline: none;
-
   border-color: #3889e8;
-
   box-shadow: 0 0 5px rgba(56, 137, 232, 0.2);
 }
-
-/* フォーム内のボタン配置 */
 
 .answer-buttons {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
   gap: 15px;
   margin-top: 20px;
 }
 
-/* 閉じるボタン */
-
 .close-answer-button {
   padding: 10px 20px;
-
   border: 1px solid #dce7f5;
   border-radius: 8px;
-
   background-color: #ffffff;
   color: #526782;
-
   font-size: 14px;
   cursor: pointer;
 }
@@ -427,17 +328,12 @@
   background-color: #f3f7fc;
 }
 
-/* 回答投稿ボタン */
-
 .submit-answer-button {
   padding: 10px 22px;
-
   border: none;
   border-radius: 8px;
-
   background-color: #3889e8;
   color: #ffffff;
-
   font-size: 14px;
   cursor: pointer;
 }
@@ -453,15 +349,11 @@
 .delete-answer-button {
   background-color: #e57373;
   color: #ffffff;
-
   border: none;
   border-radius: 7px;
-
   padding: 6px 14px;
-
   cursor: pointer;
   font-size: 13px;
-
   transition: 0.2s;
 }
 
@@ -469,10 +361,90 @@
   background-color: #d32f2f;
 }
 
-/* 削除ボタンのフォーム */
-
 .answer-table td form {
   margin: 0;
+}
+
+/* =========================
+回答フォームの画像追加
+========================= */
+
+.answer-image-area {
+  width: 100%;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+.answer-image-label {
+  display: block;
+  margin-bottom: 8px;
+  color: #526782;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.answer-image-input {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
+  background-color: #f7faff;
+  color: #526782;
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* =========================
+ファイル選択ボタン
+========================= */
+
+.answer-image-field {
+  display: none;
+}
+
+.custom-file-button {
+  display: inline-block;
+  background-color: #3987df;
+  color: #ffffff;
+  padding: 9px 22px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
+  margin-left: 8px;
+}
+
+.custom-file-button:hover {
+  background-color: #2672c5;
+}
+
+#selected-file-name {
+  font-size: 13px;
+  color: #64748b;
+  margin-left: 8px;
+}
+
+/* =========================
+回答一覧の画像表示
+========================= */
+
+.answer-image-display {
+  margin-top: 10px;
+  margin-bottom: 5px;
+}
+
+.answer-image {
+  display: block;
+  max-width: 200px;
+  max-height: 200px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid #dce7f5;
+  border-radius: 8px;
 }
 
 /* =========================
@@ -547,10 +519,8 @@
   #open-answer {
     right: 20px;
     bottom: 20px;
-
     width: 45px;
     height: 45px;
-
     font-size: 25px;
   }
 
@@ -565,73 +535,6 @@
   .answer-buttons {
     gap: 10px;
   }
-}
-
-/* =========================
-回答フォームの画像追加
-========================= */
-
-.answer-image-area {
-  width: 100%;
-  margin-top: 15px;
-  margin-bottom: 5px;
-}
-
-.answer-image-label {
-  display: block;
-  margin-bottom: 8px;
-
-  color: #526782;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.answer-image-input {
-  display: block;
-  width: 100%;
-  padding: 10px;
-
-  border: 1px solid #dce7f5;
-  border-radius: 8px;
-
-  background-color: #f7faff;
-  color: #526782;
-
-  font-family: inherit;
-  font-size: 13px;
-
-  box-sizing: border-box;
-}
-
-/* =========================
-回答一覧の画像表示
-========================= */
-
-.answer-image-display {
-  margin-top: 10px;
-  margin-bottom: 5px;
-}
-
-.answer-image {
-  display: block;
-
-  max-width: 200px;
-  max-height: 200px;
-
-  width: auto;
-  height: auto;
-
-  object-fit: contain;
-
-  border: 1px solid #dce7f5;
-  border-radius: 8px;
-}
-
-/* =========================
-スマートフォンの画像表示
-========================= */
-
-@media (max-width: 600px) {
 
   .answer-image-area {
     margin-top: 12px;
@@ -647,4 +550,12 @@
     max-height: 150px;
   }
 
+  .custom-file-button {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  #selected-file-name {
+    font-size: 12px;
+  }
 }

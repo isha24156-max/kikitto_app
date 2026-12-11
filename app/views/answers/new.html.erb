@@ -148,7 +148,17 @@
 
         <%= f.file_field :image,
             accept: "image/*",
-            class: "answer-image-field" %>
+            class: "answer-image-field",
+            id: "answer-image-field" %>
+
+        <label for="answer-image-field"
+               class="custom-file-button">
+          ファイルを選択
+        </label>
+
+        <span id="selected-file-name">
+          選択されていません
+        </span>
 
       </div>
 
@@ -240,6 +250,32 @@
           openButton.hidden = false;
         };
       }
+
+    }
+
+
+    // =====================================
+    // ファイル選択・ファイル名表示
+    // =====================================
+
+    const fileInput =
+      document.getElementById("answer-image-field");
+
+    const fileName =
+      document.getElementById("selected-file-name");
+
+
+    if (fileInput && fileName) {
+
+      fileInput.onchange = function () {
+
+        if (this.files && this.files.length > 0) {
+          fileName.textContent = this.files[0].name;
+        } else {
+          fileName.textContent = "選択されていません";
+        }
+
+      };
 
     }
 
@@ -429,6 +465,9 @@
     const nextButton =
       document.getElementById("next-page");
 
+    const fileInput =
+      document.getElementById("answer-image-field");
+
 
     if (openButton) {
       openButton.onclick = null;
@@ -444,6 +483,10 @@
 
     if (nextButton) {
       nextButton.onclick = null;
+    }
+
+    if (fileInput) {
+      fileInput.onchange = null;
     }
 
 
