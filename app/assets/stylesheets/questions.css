@@ -2037,3 +2037,16 @@ body.questions.new #question-image-remove {
 body.questions.new #question-image-remove:hover {
     background: #e04b4b;
 }
+
+
+/* 質問一覧の添付画像 */
+body.questions.classroom .question-list-image {
+    display: block;
+    max-width: 240px;
+    max-height: 180px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin-top: 12px;
+    border-radius: 10px;
+}

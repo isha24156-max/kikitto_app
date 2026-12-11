@@ -118,7 +118,8 @@
             <%= question.deadline %>
           </td>
 
-          <!-- 質問内容をクリックすると回答一覧画面へ移動 -->
+         
+          <!-- 質問内容と画像 -->
           <td>
             <%= link_to new_answer_path(
                   question_id: question.id,
@@ -132,7 +133,20 @@
                 class: "question-content-link" do %>
               <%= question.q_content %>
             <% end %>
+
+            <!-- Cloudinaryの画像 -->
+            <%= image_tag(
+                  Cloudinary::Utils.cloudinary_url(
+                    "kikitto_questions/questions/#{question.id}",
+                    secure: true
+                  ),
+                  class: "question-list-image",
+                  alt: "質問に添付された画像",
+                  loading: "lazy",
+                  onerror: "this.remove()"
+                ) %>
           </td>
+
 
           <!-- ブックマーク -->
           <td class="bookmark-cell">
