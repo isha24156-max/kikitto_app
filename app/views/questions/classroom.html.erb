@@ -127,32 +127,40 @@
 
          
           <!-- 質問内容と画像 -->
-          <td>
-            <%= link_to new_answer_path(
-                  question_id: question.id,
-                  from: "student",
-                  grade: @grade,
-                  classroom: @classroom,
-                  subject: @subject_number,
-                  q: params[:q],
-                  sort: params[:sort]
-                ),
-                class: "question-content-link" do %>
-              <%= question.q_content %>
-            <% end %>
+          
 
-            <!-- Cloudinaryの画像 -->
-            <%= image_tag(
-                  Cloudinary::Utils.cloudinary_url(
-                    "kikitto_questions/questions/#{question.id}",
-                    secure: true
-                  ),
-                  class: "question-list-image",
-                  alt: "質問に添付された画像",
-                  loading: "lazy",
-                  onerror: "this.remove()"
-                ) %>
-          </td>
+<!-- 質問内容と画像 -->
+<td class="question-content-cell">
+
+  <!-- 画像 -->
+  <%= image_tag(
+        Cloudinary::Utils.cloudinary_url(
+          "kikitto_questions/questions/#{question.id}",
+          secure: true
+        ),
+        class: "question-list-image",
+        alt: "質問に添付された画像",
+        loading: "lazy",
+        onerror: "this.remove()",
+        style: "display: block; width: 100px; height: 70px; max-width: 100px; object-fit: cover; margin: 0 0 6px 0; border-radius: 8px;"
+      ) %>
+
+  <!-- 質問内容 -->
+  <%= link_to new_answer_path(
+        question_id: question.id,
+        from: "student",
+        grade: @grade,
+        classroom: @classroom,
+        subject: @subject_number,
+        q: params[:q],
+        sort: params[:sort]
+      ),
+      class: "question-content-link" do %>
+    <%= question.q_content %>
+  <% end %>
+
+</td>
+
 
 
           <!-- ブックマーク -->

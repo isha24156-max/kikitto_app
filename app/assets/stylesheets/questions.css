@@ -2039,14 +2039,32 @@ body.questions.new #question-image-remove:hover {
 }
 
 
+
 /* 質問一覧の添付画像 */
 body.questions.classroom .question-list-image {
     display: block;
-    max-width: 240px;
-    max-height: 180px;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    margin-top: 12px;
-    border-radius: 10px;
+    width: 120px;
+    height: 80px;
+    object-fit: cover;
+    object-position: center;
+    margin: 0 0 8px 0;
+    border-radius: 8px;
+}
+
+
+
+/* 質問一覧の画像サイズと配置 */
+.classroom-container .questions-table .question-content-cell {
+    vertical-align: middle;
+}
+
+.classroom-container .questions-table .question-list-image {
+    display: block !important;
+    width: 100px !important;
+    height: 70px !important;
+    max-width: 100px !important;
+    max-height: 70px !important;
+    object-fit: cover;
+    margin: 0 0 6px 0 !important;
+    border-radius: 8px;
 }
