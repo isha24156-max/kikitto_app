@@ -11,6 +11,26 @@
         <div class="user-info">
             <span>ID：<%= @user.mail %></span>
             <span class="app-logo">Kikitto</span>
+
+            <%= button_to logout_path,
+                method: :delete,
+                class: "logout-button",
+                form: { id: "logout-form" } do %>
+
+                <span>ログアウト</span>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="20" height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                </svg>
+            <% end %>
         </div>
     </div>
 
@@ -220,6 +240,24 @@
                     外す
                 </button>
             <% end %>
+        </div>
+    </div>
+</div>
+
+<div id="logout-modal" class="delete-modal" hidden>
+    <div class="delete-modal-content">
+        <p>ログアウトしますか？</p>
+
+        <div class="delete-modal-buttons">
+            <button type="button" id="cancel-logout">
+                キャンセル
+            </button>
+
+            <button type="button"
+                    id="confirm-logout"
+                    class="confirm-delete">
+                ログアウト
+            </button>
         </div>
     </div>
 </div>

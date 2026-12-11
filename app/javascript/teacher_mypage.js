@@ -189,4 +189,29 @@ document.addEventListener("turbo:load", () => {
             teacherDeleteModal.hidden = true;
         });
     }
+
+    // =====================================
+// ログアウト確認モーダル
+// =====================================
+
+const logoutForm = document.getElementById("logout-form");
+const logoutModal = document.getElementById("logout-modal");
+const cancelLogout = document.getElementById("cancel-logout");
+const confirmLogout = document.getElementById("confirm-logout");
+
+if (logoutForm && logoutModal && cancelLogout && confirmLogout) {
+
+    logoutForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        logoutModal.hidden = false;
+    });
+
+    cancelLogout.addEventListener("click", () => {
+        logoutModal.hidden = true;
+    });
+
+    confirmLogout.addEventListener("click", () => {
+        logoutForm.submit();
+    });
+}
 });

@@ -3,10 +3,9 @@
 
   <!-- ヘッダー -->
   <header class="kikitto-header">
-  <%= link_to "←", @back_path, class: "back-button" %>
-
-  <h1>Kikitto</h1>
-</header>
+    <%= link_to "←", @back_path, class: "back-button" %>
+    <h1>Kikitto</h1>
+  </header>
 
   <!-- 質問内容 -->
   <section class="question-area">
@@ -45,9 +44,19 @@
               <%= answer.created_at.strftime("%m/%d") if answer.created_at %>
             </td>
 
-            <!-- 回答内容 -->
+            <!-- 回答内容・画像 -->
             <td class="answer-content-cell">
+
               <%= simple_format(answer.ans_content) %>
+
+              <% if answer.image.attached? %>
+                <div class="answer-image-display">
+                  <%= image_tag answer.image,
+                      class: "answer-image",
+                      alt: "回答画像" %>
+                </div>
+              <% end %>
+
             </td>
 
             <!-- 削除ボタン -->
@@ -105,18 +114,20 @@
   <div id="answer-form-area" hidden>
 
     <%= form_with model: @answer,
-              url: answers_path(
-                from: params[:from],
-                grade: params[:grade],
-                classroom: params[:classroom],
-                subject: params[:subject],
-                subject_id: params[:subject_id]
-              ),
-              local: true do |f| %>
+        url: answers_path(
+          from: params[:from],
+          grade: params[:grade],
+          classroom: params[:classroom],
+          subject: params[:subject],
+          subject_id: params[:subject_id]
+        ),
+        local: true,
+        multipart: true do |f| %>
 
       <%= f.hidden_field :question_id,
           value: @question&.id || params[:question_id] %>
 
+      <!-- 回答内容 -->
       <div class="answer-input-area">
 
         <%= f.label :ans_content,
@@ -130,6 +141,18 @@
 
       </div>
 
+      <!-- 画像選択 -->
+      <div class="answer-image-input">
+
+        <%= f.label :image, "画像を添付" %>
+
+        <%= f.file_field :image,
+            accept: "image/*",
+            class: "answer-image-field" %>
+
+      </div>
+
+      <!-- フォームボタン -->
       <div class="answer-buttons">
 
         <button type="button"
@@ -181,7 +204,6 @@
 
   function initializeAnswersPage() {
 
-    // Turboプレビューでは実行しない
     if (
       document.documentElement.hasAttribute(
         "data-turbo-preview"
@@ -199,7 +221,6 @@
       document.getElementById("open-answer");
 
     const closeButton =
-    
       document.getElementById("close-answer");
 
     const formArea =
@@ -252,17 +273,11 @@
     }
 
 
-    // =====================================
     // 1ページに表示する回答数
-    // =====================================
-
     const rowsPerPage = 14;
 
 
-    // =====================================
     // ページ数を計算
-    // =====================================
-
     const totalPages = Math.max(
       1,
       Math.ceil(answerRows.length / rowsPerPage)
@@ -271,17 +286,11 @@
     let currentPage = 1;
 
 
-    // =====================================
     // ページ番号をリセット
-    // =====================================
-
     pageNumbersArea.innerHTML = "";
 
 
-    // =====================================
     // ページ番号を作成
-    // =====================================
-
     for (
       let page = 1;
       page <= totalPages;
@@ -369,28 +378,19 @@
     }
 
 
-    // =====================================
     // 前のページ
-    // =====================================
-
     prevButton.onclick = function () {
       changePage(currentPage - 1);
     };
 
 
-    // =====================================
     // 次のページ
-    // =====================================
-
     nextButton.onclick = function () {
       changePage(currentPage + 1);
     };
 
 
-    // =====================================
     // 最初のページを表示
-    // =====================================
-
     changePage(1);
 
   }
