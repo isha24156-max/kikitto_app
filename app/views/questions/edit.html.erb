@@ -1,12 +1,29 @@
-<% content_for :title, "Editing question" %>
+<% content_for :title, "質問編集" %>
 
-<h1>Editing question</h1>
+<% grade_val = params[:grade].presence || @question.grade_course_subject&.grade&.g_number %>
+<% classroom_val = params[:classroom].presence || @question.grade_course_subject&.course&.c_number %>
+<% subject_val = params[:subject].presence || @question.grade_course_subject&.subject_id %>
 
-<%= render "form", question: @question %>
+<div class="question-edit-container">
+  <div class="question-edit-card">
+    <h1 class="question-edit-title">質問編集</h1>
 
-<br>
+    <%= render "form",
+        question: @question,
+        grade: grade_val,
+        classroom: classroom_val,
+        subject: subject_val %>
 
-<div>
-  <%= link_to "質問を見る", @question %> |
-  <%= link_to "戻る", questions_path %>
+    <div class="question-edit-back">
+      <%= link_to "戻る",
+          classroom_questions_path(
+            grade: grade_val,
+            classroom: classroom_val,
+            subject: subject_val,
+            q: params[:q],
+            sort: params[:sort],
+            page: params[:page]
+          ) %>
+    </div>
+  </div>
 </div>

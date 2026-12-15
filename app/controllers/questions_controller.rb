@@ -70,7 +70,7 @@ def create
         question_id: @question.id
       }
     )
-  
+
     image_upload_error = false
 
     if uploaded_image.present?
@@ -107,18 +107,35 @@ end
 
 
 
-  def update
-    respond_to do |format|
-      if @question.update(question_params)
-        format.html { redirect_to @question, notice: "質問を更新しました。", status: :see_other }
-        format.json { render :show, status: :ok, location: @question }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @question.errors, status: :unprocessable_entity }
-      end
+def update
+  respond_to do |format|
+    if @question.update(question_params)
+      grade_val = params[:grade].presence || @question.grade_course_subject&.grade&.g_number
+      classroom_val = params[:classroom].presence || @question.grade_course_subject&.course&.c_number
+      subject_val = params[:subject].presence || @question.grade_course_subject&.subject_id
+
+      redirect_target =
+        if grade_val.present? && classroom_val.present? && subject_val.present?
+          classroom_questions_path(
+            grade: grade_val,
+            classroom: classroom_val,
+            subject: subject_val,
+            q: params[:q],
+            sort: params[:sort],
+            page: params[:page]
+          )
+        else
+          @question
+        end
+
+      format.html { redirect_to redirect_target, notice: "質問を更新しました。", status: :see_other }
+      format.json { render :show, status: :ok, location: @question }
+    else
+      format.html { render :edit, status: :unprocessable_entity }
+      format.json { render json: @question.errors, status: :unprocessable_entity }
     end
   end
-
+end
   def destroy
     @question.destroy!
 

@@ -863,3 +863,342 @@ body.teacher_questions.select .mypage-icon-button svg {
   width: 27px;
   height: 27px;
 }
+
+/* 「質問を削除しました。」の要素にクラス/IDが付いている場合の保険 */
+body.teacher_questions.index .flash-message,
+body.teacher_questions.index .notice,
+body.teacher_questions.index .alert,
+body.teacher_questions.index .delete-message,
+body.teacher_questions.index #delete-message {
+  display: none !important;
+}
+
+/* クラス/IDがなく、.teacher-selected-class（1年・1組・国語）の直前にある要素を非表示 */
+body.teacher_questions.index .teacher-questions-container > :not(.teacher-selected-class):has(+ .teacher-selected-class) {
+  display: none !important;
+}
+
+/* 削除ボタンを4列目の中央に配置 */
+body.teacher_questions.index .teacher-questions-table tbody td:nth-child(4) {
+  text-align: center !important;
+  padding-right: 16px;
+}
+
+body.teacher_questions.index .teacher-questions-table tbody td:nth-child(4) form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+/* 見出しの「削除」を中央揃えにする */
+body.teacher_questions.index .teacher-questions-table th:nth-child(4) {
+  text-align: center !important;
+}
+
+/* 下の削除ボタンも4列目の中央に揃える */
+body.teacher_questions.index .teacher-questions-table tbody td:nth-child(4) {
+  text-align: center !important;
+  padding-right: 16px;
+}
+
+body.teacher_questions.index .teacher-questions-table tbody td:nth-child(4) form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+/* =====================================
+   ページネーション（生徒側と見た目を揃える）
+===================================== */
+
+body.teacher_questions.index .teacher-questions-pagination {
+  display: flex;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .first,
+body.teacher_questions.index .teacher-questions-pagination .last {
+  display: none !important;
+}
+
+/* 未選択・選択中のページ番号ボタン */
+body.teacher_questions.index .teacher-questions-pagination .page a,
+body.teacher_questions.index .teacher-questions-pagination .page span {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid #d5e2ee !important;
+  background-color: #ffffff !important;
+  color: #3988df !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .page a:hover {
+  background-color: #edf6ff !important;
+  border-color: #7db7ec !important;
+}
+
+/* 現在選択中のページ番号 */
+body.teacher_questions.index .teacher-questions-pagination .page.active span,
+body.teacher_questions.index .teacher-questions-pagination .page.current span {
+  background-color: #4285ee !important;
+  border-color: #4285ee !important;
+  color: #ffffff !important;
+}
+
+/* 前へ・次へ（◁ / ▷）は枠なしのアイコン風 */
+body.teacher_questions.index .teacher-questions-pagination .prev,
+body.teacher_questions.index .teacher-questions-pagination .next {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .prev a,
+body.teacher_questions.index .teacher-questions-pagination .next a,
+body.teacher_questions.index .teacher-questions-pagination .prev span,
+body.teacher_questions.index .teacher-questions-pagination .next span {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #3988df !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+
+/* 現在ページ（リンクなしの span / aria-current="page"）を青ボタンにする */
+body.teacher_questions.index .teacher-questions-pagination .page > span:not(.gap),
+body.teacher_questions.index .teacher-questions-pagination .page.active > span,
+body.teacher_questions.index .teacher-questions-pagination .page.current > span,
+body.teacher_questions.index .teacher-questions-pagination .page [aria-current="page"] {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid #4285ee !important;
+  background-color: #4285ee !important;
+  color: #ffffff !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+/* =====================================
+   ページネーション（生徒側と同じ見た目に調整）
+===================================== */
+
+body.teacher_questions.index .teacher-questions-pagination {
+  display: flex;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 先頭・末尾・空の要素は非表示 */
+body.teacher_questions.index .teacher-questions-pagination .first,
+body.teacher_questions.index .teacher-questions-pagination .last,
+body.teacher_questions.index .teacher-questions-pagination a:empty,
+body.teacher_questions.index .teacher-questions-pagination span:empty {
+  display: none !important;
+}
+
+/* ページ番号（未選択・選択中の共通ベース） */
+body.teacher_questions.index .teacher-questions-pagination .page a,
+body.teacher_questions.index .teacher-questions-pagination .page span {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  border: 1px solid #d5e2ee !important;
+  background-color: #ffffff !important;
+  color: #3988df !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .page a:hover {
+  background-color: #edf6ff !important;
+  border-color: #7db7ec !important;
+}
+
+/* 現在選択中のページ番号（1） */
+body.teacher_questions.index .teacher-questions-pagination .page.active a,
+body.teacher_questions.index .teacher-questions-pagination .page.active span,
+body.teacher_questions.index .teacher-questions-pagination .page.current a,
+body.teacher_questions.index .teacher-questions-pagination .page.current span,
+body.teacher_questions.index .teacher-questions-pagination .page [aria-current="page"] {
+  background-color: #4285ee !important;
+  border-color: #4285ee !important;
+  color: #ffffff !important;
+}
+
+/* 前へ・次へ（◁ / ▷）は枠なしのアイコン風 */
+body.teacher_questions.index .teacher-questions-pagination .prev,
+body.teacher_questions.index .teacher-questions-pagination .next {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .prev *,
+body.teacher_questions.index .teacher-questions-pagination .next * {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #3988df !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
+
+/* =====================================
+   ページネーション：現在ページ（1）を青ボタンにする
+===================================== */
+
+body.teacher_questions.index .teacher-questions-pagination {
+  display: flex;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+/* すべてのページ番号・現在ページの共通サイズ・角丸 */
+body.teacher_questions.index .teacher-questions-pagination .page a,
+body.teacher_questions.index .teacher-questions-pagination .page span,
+body.teacher_questions.index .teacher-questions-pagination .current {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  font-size: 15px !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+}
+
+/* リンクになっているページ番号（未選択ページ：2など） */
+body.teacher_questions.index .teacher-questions-pagination .page a {
+  background-color: #ffffff !important;
+  border: 1px solid #d5e2ee !important;
+  color: #3988df !important;
+}
+
+body.teacher_questions.index .teacher-questions-pagination .page a:hover {
+  background-color: #edf6ff !important;
+  border-color: #7db7ec !important;
+}
+
+/* 現在ページ（リンクなしの span / .current / .active / aria-current）を青ボタンに */
+body.teacher_questions.index .teacher-questions-pagination .page > span:not(.gap):not(.prev):not(.next),
+body.teacher_questions.index .teacher-questions-pagination span.current,
+body.teacher_questions.index .teacher-questions-pagination .page.current > span,
+body.teacher_questions.index .teacher-questions-pagination .page.current > a,
+body.teacher_questions.index .teacher-questions-pagination .page.active > span,
+body.teacher_questions.index .teacher-questions-pagination .page.active > a,
+body.teacher_questions.index .teacher-questions-pagination [aria-current="page"] {
+  background-color: #4285ee !important;
+  border: 1px solid #4285ee !important;
+  color: #ffffff !important;
+}
+
+/* 前へ・次へ（◁ / ▷）は枠なしアイコンのまま維持 */
+body.teacher_questions.index .teacher-questions-pagination .prev,
+body.teacher_questions.index .teacher-questions-pagination .next,
+body.teacher_questions.index .teacher-questions-pagination .prev a,
+body.teacher_questions.index .teacher-questions-pagination .next a,
+body.teacher_questions.index .teacher-questions-pagination .prev span,
+body.teacher_questions.index .teacher-questions-pagination .next span {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #3988df !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+}
