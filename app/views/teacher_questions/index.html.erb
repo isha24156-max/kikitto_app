@@ -1,4 +1,3 @@
-
 <% content_for :title, "教師側質問一覧" %>
 
 <div class="teacher-questions-container">
@@ -117,21 +116,30 @@
             <%= question.deadline %>
           </td>
 
-         
-          <!-- 質問内容と画像 -->
+          <!-- 質問内容と画像（最大5枚） -->
           <td class="teacher-question-content-cell">
 
-            <!-- Cloudinaryの画像 -->
-            <%= image_tag(
-                  Cloudinary::Utils.cloudinary_url(
-                    "kikitto_questions/questions/#{question.id}",
-                    secure: true
-                  ),
-                  alt: "質問に添付された画像",
-                  loading: "lazy",
-                  onerror: "this.remove()",
-                  style: "display: block; width: 100px; height: 70px; max-width: 100px; object-fit: cover; margin: 0 0 6px 0; border-radius: 8px;"
-                ) %>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;">
+              <% (1..5).each do |image_number| %>
+                <% public_id =
+                  if image_number == 1
+                    "kikitto_questions/questions/#{question.id}"
+                  else
+                    "kikitto_questions/questions/#{question.id}_#{image_number}"
+                  end
+                %>
+
+                <% image_url = "#{Cloudinary::Utils.cloudinary_url(public_id, secure: true)}?v=#{question.updated_at.to_i}" %>
+
+                <%= image_tag(
+                      image_url,
+                      alt: "質問に添付された画像",
+                      loading: "lazy",
+                      onerror: "this.remove()",
+                      style: "display: block; width: 100px; height: 70px; max-width: 100px; object-fit: cover; margin: 0; border-radius: 8px;"
+                    ) %>
+              <% end %>
+            </div>
 
             <!-- 質問内容 -->
             <%= link_to new_answer_path(

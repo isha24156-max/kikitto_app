@@ -33,23 +33,67 @@
 
   <!-- 画像選択 -->
   <div class="question-image-field">
-    <%= form.label :question_image, "画像を追加" %>
 
-    <%= form.file_field :question_image,
-        accept: "image/*",
-        id: "question-image-input" %>
+    <%= label_tag :question_images, "画像を追加（最大5枚）" %>
 
-    <!-- 選択した画像のプレビュー -->
-    <div id="question-image-preview-area" hidden>
-  <button type="button"
-          id="question-image-remove"
-          aria-label="画像を削除">
-    ×
-  </button>
+    <%# 画面上に表示するエラー・上限メッセージ %>
+    <div id="question-image-error" class="question-image-error" role="alert" hidden></div>
 
-  <img id="question-image-preview"
-       alt="選択した画像のプレビュー">
-</div>
+    <div class="question-file-select">
+      <%= file_field_tag "question_images[]",
+          accept: "image/*",
+          multiple: true,
+          id: "question-images-input",
+          class: "question-file-input" %>
+
+      <label for="question-images-input" class="question-file-button">
+        ファイルを選択
+      </label>
+    </div>
+
+    <%# 削除する既存画像の番号を送信する %>
+    <div id="removed-question-images"></div>
+
+    <!-- 画像プレビュー -->
+    <div id="question-image-preview-area">
+
+      <% if question.persisted? %>
+        <% (1..5).each do |image_number| %>
+
+          <% public_id =
+            if image_number == 1
+              "kikitto_questions/questions/#{question.id}"
+            else
+              "kikitto_questions/questions/#{question.id}_#{image_number}"
+            end
+          %>
+
+          <% image_url = "#{Cloudinary::Utils.cloudinary_url(public_id, secure: true)}?v=#{question.updated_at.to_i}" %>
+
+          <div class="question-image-preview-item existing-image-item"
+               data-image-number="<%= image_number %>">
+
+            <img src="<%= image_url %>"
+                 alt="登録済み画像"
+                 class="question-image-preview">
+
+            <button type="button"
+                    class="question-image-remove"
+                    aria-label="画像を削除">
+              ×
+            </button>
+
+          </div>
+
+        <% end %>
+      <% end %>
+
+    </div>
+
+    <p id="question-image-count">
+      画像は最大5枚まで選択できます。
+    </p>
+
   </div>
 
   <div class="question-form-submit">
@@ -59,43 +103,211 @@
 <% end %>
 
 <script>
-  document.addEventListener("change", function(event) {
-    if (event.target.id !== "question-image-input") return;
+function initializeQuestionImageForm() {
+  const input = document.getElementById("question-images-input");
+  const previewArea = document.getElementById("question-image-preview-area");
 
-    const file = event.target.files[0];
-    const previewArea =
-      document.getElementById("question-image-preview-area");
-    const preview =
-      document.getElementById("question-image-preview");
+  if (!input || !previewArea || input.dataset.initialized === "true") return;
+  input.dataset.initialized = "true";
 
-    if (!file) {
-      previewArea.hidden = true;
-      preview.removeAttribute("src");
+  const removedArea = document.getElementById("removed-question-images");
+  const countText = document.getElementById("question-image-count");
+  const errorBox = document.getElementById("question-image-error");
+
+  const MAX_IMAGES = 5;
+  let selectedFiles = [];
+  let existingCount = 0;
+  let existingImagesLoaded = 0;
+
+  const existingItems = Array.from(
+    previewArea.querySelectorAll(".existing-image-item")
+  );
+
+  function showErrorMessage(message) {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    errorBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function clearErrorMessage() {
+    if (!errorBox) return;
+    errorBox.textContent = "";
+    errorBox.hidden = true;
+  }
+
+  function updateCount() {
+    const total = existingCount + selectedFiles.length;
+    countText.textContent = "選択中の画像：" + total + " / " + MAX_IMAGES + "枚";
+  }
+
+  // 既存画像の読み込み確認
+  existingItems.forEach(function(item) {
+    const img = item.querySelector("img");
+    let handled = false;
+
+    function loaded() {
+      if (handled) return;
+      handled = true;
+
+      if (!item.dataset.removed) {
+        existingCount++;
+      }
+
+      existingImagesLoaded++;
+      updateCount();
+    }
+
+    function failed() {
+      if (handled) return;
+      handled = true;
+
+      item.remove();
+      existingImagesLoaded++;
+      updateCount();
+    }
+
+    img.addEventListener("load", loaded);
+    img.addEventListener("error", failed);
+
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        loaded();
+      } else {
+        failed();
+      }
+    }
+  });
+
+  function updateFileInput() {
+    const dataTransfer = new DataTransfer();
+
+    selectedFiles.forEach(function(file) {
+      dataTransfer.items.add(file);
+    });
+
+    input.files = dataTransfer.files;
+  }
+
+  // 新しい画像のプレビュー表示
+  function renderNewPreviews() {
+    previewArea.querySelectorAll(".new-image-item img").forEach(function(img) {
+      if (img.dataset.objectUrl) {
+        URL.revokeObjectURL(img.dataset.objectUrl);
+      }
+    });
+
+    previewArea.querySelectorAll(".new-image-item").forEach(function(el) {
+      el.remove();
+    });
+
+    selectedFiles.forEach(function(file, index) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "question-image-preview-item new-image-item";
+
+      const img = document.createElement("img");
+      img.className = "question-image-preview";
+      img.alt = "新しく選択した画像";
+
+      const objectUrl = URL.createObjectURL(file);
+      img.src = objectUrl;
+      img.dataset.objectUrl = objectUrl;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "question-image-remove";
+      button.textContent = "×";
+      button.setAttribute("aria-label", "画像を削除");
+
+      button.addEventListener("click", function() {
+        selectedFiles.splice(index, 1);
+        updateFileInput();
+        renderNewPreviews();
+        clearErrorMessage();
+      });
+
+      wrapper.appendChild(img);
+      wrapper.appendChild(button);
+      previewArea.appendChild(wrapper);
+    });
+
+    updateCount();
+  }
+
+  // ファイル選択（既存の選択に追加して合計5枚まで対応）
+  input.addEventListener("change", function() {
+    if (existingImagesLoaded < existingItems.length) {
+      showErrorMessage("登録済み画像を読み込んでいます。少し待ってから選択してください。");
+      input.value = "";
+      updateFileInput();
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
-      alert("画像ファイルを選択してください。");
-      event.target.value = "";
-      previewArea.hidden = true;
+    const pickedFiles = Array.from(input.files);
+    if (pickedFiles.length === 0) return;
+
+    for (const file of pickedFiles) {
+      if (!file.type.startsWith("image/")) {
+        showErrorMessage("画像ファイルを選択してください。");
+        input.value = "";
+        updateFileInput();
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        showErrorMessage("画像は1枚につき10MB以内にしてください。");
+        input.value = "";
+        updateFileInput();
+        return;
+      }
+    }
+
+    if (existingCount + selectedFiles.length + pickedFiles.length > MAX_IMAGES) {
+      showErrorMessage("画像は合計" + MAX_IMAGES + "枚まで選択できます。");
+      input.value = "";
+      updateFileInput();
       return;
     }
 
-    preview.src = URL.createObjectURL(file);
-    previewArea.hidden = false;
+    clearErrorMessage();
+    selectedFiles = selectedFiles.concat(pickedFiles);
+    updateFileInput();
+    renderNewPreviews();
   });
 
-  document.addEventListener("click", function(event) {
-    if (event.target.id !== "question-image-remove") return;
+  // 既存画像の削除
+  previewArea.addEventListener("click", function(event) {
+    const button = event.target.closest(
+      ".existing-image-item .question-image-remove"
+    );
 
-    const input = document.getElementById("question-image-input");
-    const previewArea =
-      document.getElementById("question-image-preview-area");
-    const preview =
-      document.getElementById("question-image-preview");
+    if (!button) return;
 
-    input.value = "";
-    preview.removeAttribute("src");
-    previewArea.hidden = true;
+    const item = button.closest(".existing-image-item");
+    if (!item) return;
+
+    const imageNumber = item.dataset.imageNumber;
+
+    if (!item.dataset.removed) {
+      item.dataset.removed = "true";
+      existingCount = Math.max(0, existingCount - 1);
+
+      const hidden = document.createElement("input");
+      hidden.type = "hidden";
+      hidden.name = "remove_question_images[]";
+      hidden.value = imageNumber;
+
+      removedArea.appendChild(hidden);
+    }
+
+    item.remove();
+    clearErrorMessage();
+    updateCount();
   });
+
+  updateCount();
+}
+
+document.addEventListener("DOMContentLoaded", initializeQuestionImageForm);
+document.addEventListener("turbo:load", initializeQuestionImageForm);
 </script>

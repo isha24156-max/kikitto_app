@@ -47,38 +47,30 @@ def create
     @question.grade_course_subject_id = @grade_course_subject.id
   end
 
-  uploaded_image = params.dig(:question, :question_image)
+  uploaded_images = Array(params[:question_images]).compact_blank
 
-  if uploaded_image.present?
-    unless uploaded_image.content_type.to_s.start_with?("image/")
-      @question.errors.add(:base, "画像ファイルを選択してください。")
-      render :new, status: :unprocessable_entity
-      return
-    end
+  if uploaded_images.length > 5
+    @question.errors.add(:base, "画像は5枚まで選択できます。")
+    render :new, status: :unprocessable_entity
+    return
+  end
 
-    if uploaded_image.size > 10.megabytes
-      @question.errors.add(:base, "画像は10MB以内にしてください。")
-      render :new, status: :unprocessable_entity
-      return
-    end
+  unless valid_question_images?(uploaded_images)
+    @question.errors.add(:base, "画像は画像ファイルで、1枚10MB以内にしてください。")
+    render :new, status: :unprocessable_entity
+    return
   end
 
   if @question.save
-    ActionCable.server.broadcast(
-      "questions_#{@question.grade_course_subject_id}",
-      {
-        question_id: @question.id
-      }
-    )
-
     image_upload_error = false
 
-    if uploaded_image.present?
+    uploaded_images.each_with_index do |uploaded_image, index|
       begin
         Cloudinary::Uploader.upload(
           uploaded_image.tempfile.path,
-          public_id: "kikitto_questions/questions/#{@question.id}",
+          public_id: question_image_public_id(@question.id, index + 1),
           overwrite: true,
+          invalidate: true,
           resource_type: "image"
         )
       rescue StandardError => e
@@ -87,12 +79,17 @@ def create
       end
     end
 
+    ActionCable.server.broadcast(
+      "questions_#{@question.grade_course_subject_id}",
+      { question_id: @question.id }
+    )
+
     if image_upload_error
       redirect_to classroom_questions_path(
         grade: @grade,
         classroom: @classroom,
         subject: @subject_number
-      ), alert: "質問は投稿しましたが、画像を保存できませんでした。"
+      ), alert: "質問は投稿しましたが、一部の画像を保存できませんでした。"
     else
       redirect_to classroom_questions_path(
         grade: @grade,
@@ -107,9 +104,80 @@ end
 
 
 
+
 def update
+  uploaded_images = Array(params[:question_images]).compact_blank
+  removed_images = Array(params[:remove_question_images]).map(&:to_i).select { |n| (1..5).include?(n) }.uniq
+
+  if uploaded_images.length > 5
+    @question.errors.add(:base, "画像は5枚まで選択できます。")
+    render :edit, status: :unprocessable_entity
+    return
+  end
+
+  unless valid_question_images?(uploaded_images)
+    @question.errors.add(:base, "画像は画像ファイルで、1枚10MB以内にしてください。")
+    render :edit, status: :unprocessable_entity
+    return
+  end
+
+  # 現在Cloudinaryに保存されている画像番号を調べる
+  existing_numbers = (1..5).select do |number|
+    cloudinary_image_exists?(question_image_public_id(@question.id, number))
+  end
+
+  # 削除予定の画像を除いた枚数を確認
+  remaining_numbers = existing_numbers - removed_images
+
+  if remaining_numbers.length + uploaded_images.length > 5
+    @question.errors.add(:base, "画像は合計5枚までにしてください。")
+    render :edit, status: :unprocessable_entity
+    return
+  end
+
   respond_to do |format|
     if @question.update(question_params)
+      @question.touch
+      image_upload_error = false
+
+      begin
+        # 削除ボタンが押された画像を削除
+        removed_images.each do |number|
+          public_id = question_image_public_id(@question.id, number)
+
+          Cloudinary::Uploader.destroy(
+            public_id,
+            invalidate: true,
+            resource_type: "image"
+          )
+        end
+
+        # 空いている番号に新しい画像を保存
+        occupied_numbers = remaining_numbers.dup
+
+        uploaded_images.each do |uploaded_image|
+          free_number = (1..5).find do |number|
+            !occupied_numbers.include?(number)
+          end
+
+          break unless free_number
+
+          Cloudinary::Uploader.upload(
+            uploaded_image.tempfile.path,
+            public_id: question_image_public_id(@question.id, free_number),
+            overwrite: true,
+            invalidate: true,
+            resource_type: "image"
+          )
+
+          occupied_numbers << free_number
+        end
+
+      rescue StandardError => e
+        Rails.logger.error "画像更新失敗: #{e.message}"
+        image_upload_error = true
+      end
+
       grade_val = params[:grade].presence || @question.grade_course_subject&.grade&.g_number
       classroom_val = params[:classroom].presence || @question.grade_course_subject&.course&.c_number
       subject_val = params[:subject].presence || @question.grade_course_subject&.subject_id
@@ -128,14 +196,32 @@ def update
           @question
         end
 
-      format.html { redirect_to redirect_target, notice: "質問を更新しました。", status: :see_other }
-      format.json { render :show, status: :ok, location: @question }
+      if image_upload_error
+        format.html do
+          redirect_to redirect_target,
+                      alert: "質問は更新しましたが、一部の画像を更新できませんでした。",
+                      status: :see_other
+        end
+        format.json do
+          render json: { error: "画像を更新できませんでした。" },
+                 status: :unprocessable_entity
+        end
+      else
+        format.html do
+          redirect_to redirect_target,
+                      notice: "質問を更新しました。",
+                      status: :see_other
+        end
+        format.json { render :show, status: :ok, location: @question }
+      end
+
     else
       format.html { render :edit, status: :unprocessable_entity }
       format.json { render json: @question.errors, status: :unprocessable_entity }
     end
   end
 end
+
   def destroy
     @question.destroy!
 
@@ -218,6 +304,26 @@ end
     @question = Question.find(params[:id])
   end
 
+  def question_image_public_id(question_id, number)
+    base = "kikitto_questions/questions/#{question_id}"
+
+    number == 1 ? base : "#{base}_#{number}"
+  end
+
+  def valid_question_images?(images)
+    images.all? do |image|
+      image.content_type.to_s.start_with?("image/") &&
+        image.size <= 10.megabytes
+    end
+  end
+
+  def cloudinary_image_exists?(public_id)
+    Cloudinary::Api.resource(public_id)
+    true
+  rescue Cloudinary::Api::NotFound
+    false
+  end
+
 # パラメータから紐付けデータを判定する共通処理
 # パラメータから紐付けデータを判定する共通処理
 def load_classroom_selection
@@ -244,11 +350,11 @@ def load_classroom_selection
   end
 end
 
-  def question_params
-    params.require(:question).permit(
-      :deadline,
-      :q_content,
-      :grade_course_subject_id
-    )
-  end
+def question_params
+  params.require(:question).permit(
+    :deadline,
+    :q_content,
+    :grade_course_subject_id
+  )
+end
 end
