@@ -1,3 +1,4 @@
+
 <div class="answers-page">
 
   <!-- ヘッダー -->
@@ -9,13 +10,11 @@
   <!-- 質問内容 -->
   <section class="question-area">
     <div class="question-label">質問内容</div>
-
     <div class="question-content">
       <% if @question.present? %>
         <%= simple_format(@question.q_content) %>
       <% end %>
     </div>
-
     <div class="question-date">
       <%= Date.current.strftime("%Y/%m/%d") %>
     </div>
@@ -33,16 +32,13 @@
       </thead>
 
       <tbody id="answer-table-body">
-
         <% @answers.each do |answer| %>
           <tr class="answer-row">
 
-            <!-- 日付 -->
             <td>
               <%= answer.created_at.strftime("%m/%d") if answer.created_at %>
             </td>
 
-            <!-- 回答内容・画像 -->
             <td class="answer-content-cell">
               <%= simple_format(answer.ans_content) %>
 
@@ -59,32 +55,51 @@
             <td class="delete-column">
               <div class="answer-action-buttons">
 
-                <%= button_tag "編集",
-                    type: "button",
-                    class: "edit-answer-button",
-                    data: {
-                      answer_content: answer.ans_content,
-                      update_url: answer_path(answer),
-                      answer_image_url: (
-                        url_for(answer.image) if answer.image.attached?
-                      )
-                    } %>
+                <% if current_user %>
 
-                <%= button_to "削除",
-                    answer_path(answer),
-                    method: :delete,
-                    data: {
-                      turbo_confirm: "この回答を削除してもよろしいですか？"
-                    },
-                    class: "delete-answer-button" %>
+                  <!-- 編集：投稿した本人のみ -->
+                  <% if answer.user_id == current_user.id %>
+
+                    <%= button_tag "編集",
+                        type: "button",
+                        class: "edit-answer-button",
+                        data: {
+                          answer_content: answer.ans_content,
+                          update_url: answer_path(
+                            answer,
+                            from: params[:from],
+                            grade: params[:grade],
+                            classroom: params[:classroom],
+                            subject: params[:subject],
+                            subject_id: params[:subject_id]
+                          ),
+                          answer_image_url: (
+                            url_for(answer.image) if answer.image.attached?
+                          )
+                        } %>
+
+                  <% end %>
+
+                  <!-- 削除：教師は全員、生徒は投稿した本人のみ -->
+                  <% if current_user.teacher? || answer.user_id == current_user.id %>
+
+                    <%= button_to "削除",
+                        answer_path(answer),
+                        method: :delete,
+                        data: {
+                          turbo_confirm: "この回答を削除してもよろしいですか？"
+                        },
+                        class: "delete-answer-button" %>
+
+                  <% end %>
+
+                <% end %>
 
               </div>
             </td>
-
           </tr>
         <% end %>
 
-        <!-- 回答がない場合 -->
         <% if @answers.empty? %>
           <tr class="empty-row">
             <td colspan="3" class="empty-message">
@@ -92,14 +107,12 @@
             </td>
           </tr>
         <% end %>
-
       </tbody>
     </table>
   </section>
 
   <!-- ページ切り替え -->
   <div class="pagination-area">
-
     <button type="button"
             class="page-button"
             id="prev-page"
@@ -115,7 +128,6 @@
             aria-label="次のページ">
       ▷
     </button>
-
   </div>
 
   <!-- 回答フォーム -->
@@ -136,9 +148,7 @@
       <%= f.hidden_field :question_id,
           value: @question&.id || params[:question_id] %>
 
-      <!-- 回答内容 -->
       <div class="answer-input-area">
-
         <%= f.label :ans_content,
             "回答内容",
             class: "answer-label" %>
@@ -147,15 +157,11 @@
             required: true,
             class: "answer-textarea",
             placeholder: "回答を入力してください" %>
-
       </div>
 
-      <!-- 編集時の既存画像表示 -->
       <div id="current-answer-image"></div>
 
-      <!-- 画像選択 -->
       <div class="answer-image-input">
-
         <%= f.label :image, "画像を添付" %>
 
         <%= f.file_field :image,
@@ -164,19 +170,16 @@
             id: "answer-image-field" %>
 
         <label for="answer-image-field"
-              class="custom-file-button">
+               class="custom-file-button">
           ファイルを選択
         </label>
 
         <span id="selected-file-name">
           選択されていません
         </span>
-
       </div>
 
-      <!-- フォームボタン -->
       <div class="answer-buttons">
-
         <button type="button"
                 id="close-answer"
                 class="close-answer-button">
@@ -185,11 +188,9 @@
 
         <%= f.submit "回答投稿",
             class: "submit-answer-button" %>
-
       </div>
 
     <% end %>
-
   </div>
 
   <!-- ＋ボタン -->
@@ -201,11 +202,9 @@
 
 </div>
 
-
 <script>
 (function () {
 
-  // 前回のイベントを解除
   if (window.answersPageController) {
     window.answersPageController.destroy();
   }
@@ -216,291 +215,140 @@
 
   window.answersPageController = controller;
 
-
   function initializeAnswersPage() {
 
     if (document.documentElement.hasAttribute("data-turbo-preview")) {
       return;
     }
 
-    // =====================================
-    // 要素取得
-    // =====================================
+    const openButton = document.getElementById("open-answer");
+    const closeButton = document.getElementById("close-answer");
+    const formArea = document.getElementById("answer-form-area");
+    const answerForm = document.getElementById("answer-form");
 
-    const openButton =
-      document.getElementById("open-answer");
+    const textarea = answerForm?.querySelector(".answer-textarea");
+    const submitButton = answerForm?.querySelector('input[type="submit"]');
+    const fileInput = document.getElementById("answer-image-field");
+    const fileName = document.getElementById("selected-file-name");
+    const currentImage = document.getElementById("current-answer-image");
 
-    const closeButton =
-      document.getElementById("close-answer");
+    if (!answerForm || !formArea) return;
 
-    const formArea =
-      document.getElementById("answer-form-area");
-
-    const answerForm =
-      document.getElementById("answer-form");
-
-    const textarea =
-      answerForm?.querySelector(".answer-textarea");
-
-    const submitButton =
-      answerForm?.querySelector('input[type="submit"]');
-
-    const fileInput =
-      document.getElementById("answer-image-field");
-
-    const fileName =
-      document.getElementById("selected-file-name");
-
-    const currentImage =
-      document.getElementById("current-answer-image");
-
-
-    if (!answerForm || !formArea) {
-      return;
-    }
-
-
-    // 新規投稿時の設定を保存
     const createUrl = answerForm.action;
 
-
-    // =====================================
-    // 編集モードを解除して新規投稿に戻す
-    // =====================================
-
     function resetAnswerForm() {
-
       answerForm.action = createUrl;
 
-      const methodInput =
-        answerForm.querySelector('input[name="_method"]');
+      const methodInput = answerForm.querySelector('input[name="_method"]');
 
-      if (methodInput) {
-        methodInput.remove();
-      }
+      if (methodInput) methodInput.remove();
 
-      if (textarea) {
-        textarea.value = "";
-      }
-
-      if (fileInput) {
-        fileInput.value = "";
-      }
-
-      if (fileName) {
-        fileName.textContent = "選択されていません";
-      }
-
-      if (submitButton) {
-        submitButton.value = "回答投稿";
-      }
-
-      if (currentImage) {
-        currentImage.innerHTML = "";
-      }
-
+      if (textarea) textarea.value = "";
+      if (fileInput) fileInput.value = "";
+      if (fileName) fileName.textContent = "選択されていません";
+      if (submitButton) submitButton.value = "回答投稿";
+      if (currentImage) currentImage.innerHTML = "";
     }
 
-
-    // =====================================
-    // 新規投稿フォームを開く
-    // =====================================
-
+    // 新規投稿フォーム
     if (openButton) {
-
       openButton.onclick = function () {
-
         resetAnswerForm();
-
         formArea.hidden = false;
         openButton.hidden = true;
-
       };
-
     }
 
-
-    // =====================================
     // フォームを閉じる
-    // =====================================
-
     if (closeButton) {
-
       closeButton.onclick = function () {
-
         formArea.hidden = true;
 
-        if (openButton) {
-          openButton.hidden = false;
-        }
+        if (openButton) openButton.hidden = false;
 
         resetAnswerForm();
-
       };
-
     }
 
-
-    // =====================================
     // 編集ボタン
-    // =====================================
-
-    const editButtons =
-      document.querySelectorAll(".edit-answer-button");
+    const editButtons = document.querySelectorAll(".edit-answer-button");
 
     editButtons.forEach(function (button) {
-
       button.onclick = function () {
 
         const updateUrl = this.dataset.updateUrl;
-
         const answerContent = this.dataset.answerContent || "";
-
         const imageUrl = this.dataset.answerImageUrl;
-
 
         if (!updateUrl) {
           alert("更新先のURLが取得できませんでした。");
           return;
         }
 
+        if (textarea) textarea.value = answerContent;
 
-        // 回答内容をフォームに入れる
-        if (textarea) {
-          textarea.value = answerContent;
-        }
-
-
-        // 更新先URLに変更
         answerForm.action = updateUrl;
 
-
-        // PATCHメソッドを設定
-        let methodInput =
-          answerForm.querySelector('input[name="_method"]');
+        let methodInput = answerForm.querySelector('input[name="_method"]');
 
         if (!methodInput) {
-
-          methodInput =
-            document.createElement("input");
-
+          methodInput = document.createElement("input");
           methodInput.type = "hidden";
           methodInput.name = "_method";
-
           answerForm.appendChild(methodInput);
-
         }
 
         methodInput.value = "patch";
 
+        if (submitButton) submitButton.value = "更新する";
 
-        // ボタンの文字を変更
-        if (submitButton) {
-          submitButton.value = "更新する";
-        }
+        if (fileInput) fileInput.value = "";
+        if (fileName) fileName.textContent = "選択されていません";
 
-
-        // ファイル選択をリセット
-        if (fileInput) {
-          fileInput.value = "";
-        }
-
-        if (fileName) {
-          fileName.textContent = "選択されていません";
-        }
-
-
-        // 既存画像を表示
         if (currentImage) {
-
           currentImage.innerHTML = "";
 
           if (imageUrl) {
-
-            const image =
-              document.createElement("img");
-
+            const image = document.createElement("img");
             image.src = imageUrl;
             image.alt = "現在の回答画像";
             image.className = "answer-image";
-
             currentImage.appendChild(image);
-
           }
-
         }
 
-
-        // フォームを表示
         formArea.hidden = false;
 
-        if (openButton) {
-          openButton.hidden = true;
-        }
+        if (openButton) openButton.hidden = true;
 
         formArea.scrollIntoView({
           behavior: "smooth",
           block: "start"
         });
-
       };
-
     });
 
-
-    // =====================================
     // ファイル名表示
-    // =====================================
-
     if (fileInput && fileName) {
-
       fileInput.onchange = function () {
-
         if (this.files && this.files.length > 0) {
-
-          fileName.textContent =
-            this.files[0].name;
-
+          fileName.textContent = this.files[0].name;
         } else {
-
-          fileName.textContent =
-            "選択されていません";
-
+          fileName.textContent = "選択されていません";
         }
-
       };
-
     }
 
-
-    // =====================================
     // ページ切り替え
-    // =====================================
-
     const answerRows = Array.from(
-      document.querySelectorAll(
-        "#answer-table-body .answer-row"
-      )
+      document.querySelectorAll("#answer-table-body .answer-row")
     );
 
-    const pageNumbersArea =
-      document.getElementById("page-numbers");
+    const pageNumbersArea = document.getElementById("page-numbers");
+    const prevButton = document.getElementById("prev-page");
+    const nextButton = document.getElementById("next-page");
 
-    const prevButton =
-      document.getElementById("prev-page");
-
-    const nextButton =
-      document.getElementById("next-page");
-
-
-    if (
-      !pageNumbersArea ||
-      !prevButton ||
-      !nextButton
-    ) {
-      return;
-    }
-
+    if (!pageNumbersArea || !prevButton || !nextButton) return;
 
     const rowsPerPage = 8;
 
@@ -511,19 +359,10 @@
 
     let currentPage = 1;
 
-
     pageNumbersArea.innerHTML = "";
 
-
-    // ページ番号を作成
-    for (
-      let page = 1;
-      page <= totalPages;
-      page++
-    ) {
-
-      const button =
-        document.createElement("button");
+    for (let page = 1; page <= totalPages; page++) {
+      const button = document.createElement("button");
 
       button.type = "button";
       button.className = "page-number";
@@ -531,51 +370,26 @@
       button.dataset.page = page;
 
       button.onclick = function () {
-
-        changePage(
-          Number(this.dataset.page)
-        );
-
+        changePage(Number(this.dataset.page));
       };
 
       pageNumbersArea.appendChild(button);
-
     }
 
-
-    // ページを変更
     function changePage(page) {
-
-      if (
-        page < 1 ||
-        page > totalPages
-      ) {
-        return;
-      }
+      if (page < 1 || page > totalPages) return;
 
       currentPage = page;
 
-
-      // 回答の表示・非表示
       answerRows.forEach(function (row, index) {
-
-        const rowPage =
-          Math.floor(index / rowsPerPage) + 1;
-
-        row.style.display =
-          rowPage === currentPage ? "" : "none";
-
+        const rowPage = Math.floor(index / rowsPerPage) + 1;
+        row.style.display = rowPage === currentPage ? "" : "none";
       });
 
-
-      // ページ番号の表示
-      const pageButtons =
-        pageNumbersArea.querySelectorAll(".page-number");
+      const pageButtons = pageNumbersArea.querySelectorAll(".page-number");
 
       pageButtons.forEach(function (button) {
-
-        const isActive =
-          Number(button.dataset.page) === currentPage;
+        const isActive = Number(button.dataset.page) === currentPage;
 
         button.classList.toggle("active", isActive);
 
@@ -584,75 +398,37 @@
         } else {
           button.removeAttribute("aria-current");
         }
-
       });
 
-
-      // 前後ボタン
-      prevButton.disabled =
-        currentPage === 1;
-
-      nextButton.disabled =
-        currentPage === totalPages;
-
+      prevButton.disabled = currentPage === 1;
+      nextButton.disabled = currentPage === totalPages;
     }
 
-
-    // 前のページ
     prevButton.onclick = function () {
       changePage(currentPage - 1);
     };
 
-
-    // 次のページ
     nextButton.onclick = function () {
       changePage(currentPage + 1);
     };
 
-
-    // 最初のページを表示
     changePage(1);
-
   }
 
-
-  // =====================================
-  // Turbo読み込み
-  // =====================================
-
-  document.addEventListener(
-    "turbo:load",
-    initializeAnswersPage
-  );
-
-
-  // =====================================
-  // 終了処理
-  // =====================================
+  document.addEventListener("turbo:load", initializeAnswersPage);
 
   controller.destroy = function () {
-
-    document.removeEventListener(
-      "turbo:load",
-      initializeAnswersPage
-    );
-
+    document.removeEventListener("turbo:load", initializeAnswersPage);
   };
 
-
-  // 通常読み込みにも対応
   if (document.readyState === "loading") {
-
     document.addEventListener(
       "DOMContentLoaded",
       initializeAnswersPage,
       { once: true }
     );
-
   } else {
-
     initializeAnswersPage();
-
   }
 
 })();
