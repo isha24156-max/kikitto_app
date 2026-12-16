@@ -1,4 +1,3 @@
-
 <div class="answers-page">
 
   <!-- ヘッダー -->
@@ -24,7 +23,6 @@
 
   <!-- 回答一覧 -->
   <section class="answer-list-area">
-
     <table class="answer-table">
       <thead>
         <tr>
@@ -46,7 +44,6 @@
 
             <!-- 回答内容・画像 -->
             <td class="answer-content-cell">
-
               <%= simple_format(answer.ans_content) %>
 
               <% if answer.image.attached? %>
@@ -56,20 +53,32 @@
                       alt: "回答画像" %>
                 </div>
               <% end %>
-
             </td>
 
-            <!-- 削除ボタン -->
+            <!-- 編集・削除ボタン -->
             <td class="delete-column">
+              <div class="answer-action-buttons">
 
-              <%= button_to "削除",
-                  answer_path(answer),
-                  method: :delete,
-                  data: {
-                    turbo_confirm: "この回答を削除してもよろしいですか？"
-                  },
-                  class: "delete-answer-button" %>
+                <%= button_tag "編集",
+                    type: "button",
+                    class: "edit-answer-button",
+                    data: {
+                      answer_content: answer.ans_content,
+                      update_url: answer_path(answer),
+                      answer_image_url: (
+                        url_for(answer.image) if answer.image.attached?
+                      )
+                    } %>
 
+                <%= button_to "削除",
+                    answer_path(answer),
+                    method: :delete,
+                    data: {
+                      turbo_confirm: "この回答を削除してもよろしいですか？"
+                    },
+                    class: "delete-answer-button" %>
+
+              </div>
             </td>
 
           </tr>
@@ -86,7 +95,6 @@
 
       </tbody>
     </table>
-
   </section>
 
   <!-- ページ切り替え -->
@@ -122,7 +130,8 @@
           subject_id: params[:subject_id]
         ),
         local: true,
-        multipart: true do |f| %>
+        multipart: true,
+        id: "answer-form" do |f| %>
 
       <%= f.hidden_field :question_id,
           value: @question&.id || params[:question_id] %>
@@ -131,8 +140,8 @@
       <div class="answer-input-area">
 
         <%= f.label :ans_content,
-                    "回答内容",
-                    class: "answer-label" %>
+            "回答内容",
+            class: "answer-label" %>
 
         <%= f.text_area :ans_content,
             required: true,
@@ -140,6 +149,9 @@
             placeholder: "回答を入力してください" %>
 
       </div>
+
+      <!-- 編集時の既存画像表示 -->
+      <div id="current-answer-image"></div>
 
       <!-- 画像選択 -->
       <div class="answer-image-input">
@@ -152,7 +164,7 @@
             id: "answer-image-field" %>
 
         <label for="answer-image-field"
-               class="custom-file-button">
+              class="custom-file-button">
           ファイルを選択
         </label>
 
@@ -193,10 +205,7 @@
 <script>
 (function () {
 
-  // =====================================
-  // Turboのイベント重複を防ぐ
-  // =====================================
-
+  // 前回のイベントを解除
   if (window.answersPageController) {
     window.answersPageController.destroy();
   }
@@ -208,23 +217,14 @@
   window.answersPageController = controller;
 
 
-  // =====================================
-  // ページの初期化
-  // =====================================
-
   function initializeAnswersPage() {
 
-    if (
-      document.documentElement.hasAttribute(
-        "data-turbo-preview"
-      )
-    ) {
+    if (document.documentElement.hasAttribute("data-turbo-preview")) {
       return;
     }
 
-
     // =====================================
-    // 回答フォームの開閉
+    // 要素取得
     // =====================================
 
     const openButton =
@@ -236,27 +236,14 @@
     const formArea =
       document.getElementById("answer-form-area");
 
+    const answerForm =
+      document.getElementById("answer-form");
 
-    if (openButton && formArea) {
+    const textarea =
+      answerForm?.querySelector(".answer-textarea");
 
-      openButton.onclick = function () {
-        formArea.hidden = false;
-        openButton.hidden = true;
-      };
-
-      if (closeButton) {
-        closeButton.onclick = function () {
-          formArea.hidden = true;
-          openButton.hidden = false;
-        };
-      }
-
-    }
-
-
-    // =====================================
-    // ファイル選択・ファイル名表示
-    // =====================================
+    const submitButton =
+      answerForm?.querySelector('input[type="submit"]');
 
     const fileInput =
       document.getElementById("answer-image-field");
@@ -264,15 +251,221 @@
     const fileName =
       document.getElementById("selected-file-name");
 
+    const currentImage =
+      document.getElementById("current-answer-image");
+
+
+    if (!answerForm || !formArea) {
+      return;
+    }
+
+
+    // 新規投稿時の設定を保存
+    const createUrl = answerForm.action;
+
+
+    // =====================================
+    // 編集モードを解除して新規投稿に戻す
+    // =====================================
+
+    function resetAnswerForm() {
+
+      answerForm.action = createUrl;
+
+      const methodInput =
+        answerForm.querySelector('input[name="_method"]');
+
+      if (methodInput) {
+        methodInput.remove();
+      }
+
+      if (textarea) {
+        textarea.value = "";
+      }
+
+      if (fileInput) {
+        fileInput.value = "";
+      }
+
+      if (fileName) {
+        fileName.textContent = "選択されていません";
+      }
+
+      if (submitButton) {
+        submitButton.value = "回答投稿";
+      }
+
+      if (currentImage) {
+        currentImage.innerHTML = "";
+      }
+
+    }
+
+
+    // =====================================
+    // 新規投稿フォームを開く
+    // =====================================
+
+    if (openButton) {
+
+      openButton.onclick = function () {
+
+        resetAnswerForm();
+
+        formArea.hidden = false;
+        openButton.hidden = true;
+
+      };
+
+    }
+
+
+    // =====================================
+    // フォームを閉じる
+    // =====================================
+
+    if (closeButton) {
+
+      closeButton.onclick = function () {
+
+        formArea.hidden = true;
+
+        if (openButton) {
+          openButton.hidden = false;
+        }
+
+        resetAnswerForm();
+
+      };
+
+    }
+
+
+    // =====================================
+    // 編集ボタン
+    // =====================================
+
+    const editButtons =
+      document.querySelectorAll(".edit-answer-button");
+
+    editButtons.forEach(function (button) {
+
+      button.onclick = function () {
+
+        const updateUrl = this.dataset.updateUrl;
+
+        const answerContent = this.dataset.answerContent || "";
+
+        const imageUrl = this.dataset.answerImageUrl;
+
+
+        if (!updateUrl) {
+          alert("更新先のURLが取得できませんでした。");
+          return;
+        }
+
+
+        // 回答内容をフォームに入れる
+        if (textarea) {
+          textarea.value = answerContent;
+        }
+
+
+        // 更新先URLに変更
+        answerForm.action = updateUrl;
+
+
+        // PATCHメソッドを設定
+        let methodInput =
+          answerForm.querySelector('input[name="_method"]');
+
+        if (!methodInput) {
+
+          methodInput =
+            document.createElement("input");
+
+          methodInput.type = "hidden";
+          methodInput.name = "_method";
+
+          answerForm.appendChild(methodInput);
+
+        }
+
+        methodInput.value = "patch";
+
+
+        // ボタンの文字を変更
+        if (submitButton) {
+          submitButton.value = "更新する";
+        }
+
+
+        // ファイル選択をリセット
+        if (fileInput) {
+          fileInput.value = "";
+        }
+
+        if (fileName) {
+          fileName.textContent = "選択されていません";
+        }
+
+
+        // 既存画像を表示
+        if (currentImage) {
+
+          currentImage.innerHTML = "";
+
+          if (imageUrl) {
+
+            const image =
+              document.createElement("img");
+
+            image.src = imageUrl;
+            image.alt = "現在の回答画像";
+            image.className = "answer-image";
+
+            currentImage.appendChild(image);
+
+          }
+
+        }
+
+
+        // フォームを表示
+        formArea.hidden = false;
+
+        if (openButton) {
+          openButton.hidden = true;
+        }
+
+        formArea.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+      };
+
+    });
+
+
+    // =====================================
+    // ファイル名表示
+    // =====================================
 
     if (fileInput && fileName) {
 
       fileInput.onchange = function () {
 
         if (this.files && this.files.length > 0) {
-          fileName.textContent = this.files[0].name;
+
+          fileName.textContent =
+            this.files[0].name;
+
         } else {
-          fileName.textContent = "選択されていません";
+
+          fileName.textContent =
+            "選択されていません";
+
         }
 
       };
@@ -309,11 +502,8 @@
     }
 
 
-    // 1ページに表示する回答数
-    const rowsPerPage = 14;
+    const rowsPerPage = 8;
 
-
-    // ページ数を計算
     const totalPages = Math.max(
       1,
       Math.ceil(answerRows.length / rowsPerPage)
@@ -322,7 +512,6 @@
     let currentPage = 1;
 
 
-    // ページ番号をリセット
     pageNumbersArea.innerHTML = "";
 
 
@@ -342,9 +531,11 @@
       button.dataset.page = page;
 
       button.onclick = function () {
+
         changePage(
           Number(this.dataset.page)
         );
+
       };
 
       pageNumbersArea.appendChild(button);
@@ -352,10 +543,7 @@
     }
 
 
-    // =====================================
-    // ページ切り替え
-    // =====================================
-
+    // ページを変更
     function changePage(page) {
 
       if (
@@ -368,7 +556,7 @@
       currentPage = page;
 
 
-      // 回答を表示・非表示
+      // 回答の表示・非表示
       answerRows.forEach(function (row, index) {
 
         const rowPage =
@@ -380,26 +568,22 @@
       });
 
 
-      // ページ番号の選択状態
+      // ページ番号の表示
       const pageButtons =
-        pageNumbersArea.querySelectorAll(
-          ".page-number"
-        );
+        pageNumbersArea.querySelectorAll(".page-number");
 
       pageButtons.forEach(function (button) {
 
         const isActive =
           Number(button.dataset.page) === currentPage;
 
-        button.classList.toggle(
-          "active",
-          isActive
-        );
+        button.classList.toggle("active", isActive);
 
-        button.setAttribute(
-          "aria-current",
-          isActive ? "page" : "false"
-        );
+        if (isActive) {
+          button.setAttribute("aria-current", "page");
+        } else {
+          button.removeAttribute("aria-current");
+        }
 
       });
 
@@ -443,7 +627,7 @@
 
 
   // =====================================
-  // コントローラーの終了処理
+  // 終了処理
   // =====================================
 
   controller.destroy = function () {
@@ -453,51 +637,23 @@
       initializeAnswersPage
     );
 
-    const openButton =
-      document.getElementById("open-answer");
-
-    const closeButton =
-      document.getElementById("close-answer");
-
-    const prevButton =
-      document.getElementById("prev-page");
-
-    const nextButton =
-      document.getElementById("next-page");
-
-    const fileInput =
-      document.getElementById("answer-image-field");
-
-
-    if (openButton) {
-      openButton.onclick = null;
-    }
-
-    if (closeButton) {
-      closeButton.onclick = null;
-    }
-
-    if (prevButton) {
-      prevButton.onclick = null;
-    }
-
-    if (nextButton) {
-      nextButton.onclick = null;
-    }
-
-    if (fileInput) {
-      fileInput.onchange = null;
-    }
-
-
-    const pageNumbersArea =
-      document.getElementById("page-numbers");
-
-    if (pageNumbersArea) {
-      pageNumbersArea.innerHTML = "";
-    }
-
   };
+
+
+  // 通常読み込みにも対応
+  if (document.readyState === "loading") {
+
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeAnswersPage,
+      { once: true }
+    );
+
+  } else {
+
+    initializeAnswersPage();
+
+  }
 
 })();
 </script>
