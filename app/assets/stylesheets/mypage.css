@@ -77,13 +77,13 @@
     flex: 1 1 0;
     min-width: 0;
     position: relative;
-    padding: 28px 24px 85px;
+    height: 800px;
+    padding: 28px 24px 80px;
     background-color: #ffffff;
     border: 1px solid #e3ebf4;
     border-radius: 16px;
     box-shadow: 0 4px 16px rgba(50, 90, 130, 0.07);
     box-sizing: border-box;
-    min-height: 0;
 }
 
 /* ==========================
@@ -95,7 +95,7 @@
     font-size: 23px;
     font-weight: bold;
     color: #294b6d;
-    margin: 0 0 24px 0;
+    margin: 0 0 24px;
     padding-left: 12px;
     border-left: 5px solid #4285f4;
 }
@@ -114,8 +114,6 @@
     overflow: hidden;
     font-size: 17px;
 }
-
-/* 見出し・データ行 */
 
 .saved-questions th,
 .saved-questions td,
@@ -147,12 +145,6 @@
 .saved-questions th,
 .my-questions th {
     border-top: 1px solid #e2eaf2;
-}
-
-/* 見出し行 */
-
-.saved-questions th,
-.my-questions th {
     height: 48px;
     background-color: #e8f3ff;
     color: #315b83;
@@ -175,9 +167,7 @@
     background-color: #f5faff;
 }
 
-/* ==========================
-   表の角を丸くする
-========================== */
+/* 表の角 */
 
 .saved-questions th:first-child,
 .my-questions th:first-child {
@@ -200,28 +190,60 @@
 }
 
 /* ==========================
-   日付列
+   5列の幅
 ========================== */
 
-.saved-questions th:first-child,
-.saved-questions td:first-child,
-.my-questions th:first-child,
-.my-questions td:first-child {
-    width: 115px;
-    white-space: nowrap;
+/* 日付 */
+
+.saved-questions th:nth-child(1),
+.saved-questions td:nth-child(1),
+.my-questions th:nth-child(1),
+.my-questions td:nth-child(1) {
+    width: 110px;
+}
+
+/* 内容 */
+
+.saved-questions th:nth-child(2),
+.saved-questions td:nth-child(2),
+.my-questions th:nth-child(2),
+.my-questions td:nth-child(2) {
+    width: auto;
+}
+
+/* 回答 */
+
+.saved-questions th:nth-child(3),
+.saved-questions td:nth-child(3),
+.my-questions th:nth-child(3),
+.my-questions td:nth-child(3) {
+    width: 110px;
+    text-align: center;
+}
+
+/* 編集 */
+
+.saved-questions th:nth-child(4),
+.saved-questions td:nth-child(4),
+.my-questions th:nth-child(4),
+.my-questions td:nth-child(4) {
+    width: 60px;
+    text-align: center;
+}
+
+/* ブックマーク・消去 */
+
+.saved-questions th:nth-child(5),
+.saved-questions td:nth-child(5),
+.my-questions th:nth-child(5),
+.my-questions td:nth-child(5) {
+    width: 70px;
+    text-align: center;
 }
 
 /* ==========================
-   内容列
+   質問内容
 ========================== */
-
-.saved-questions td:nth-child(2),
-.my-questions td:nth-child(2) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* 質問内容のリンク */
 
 .questions-container td a {
     color: #26384d;
@@ -234,23 +256,98 @@
     text-decoration: underline;
 }
 
+/* 質問内容のセル */
+
+.question-content-cell {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* 質問内容の外側 */
+
+.question-content-wrapper {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    overflow: hidden;
+}
+
+/* 質問内容のリンク */
+
+.question-content-link {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
 /* ==========================
-   ブックマーク列
+   回答状況
 ========================== */
 
-.saved-questions th:last-child,
-.saved-questions td:last-child {
-    width: 110px;
-    text-align: center;
+.answered-status {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 30px;
+    background-color: #e1f3e9;
+    color: #4d9270;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
-.saved-questions th:last-child {
-    white-space: normal;
-    font-size: 15px;
+.unanswered-status {
+    display: inline-block;
+    padding: 9px 18px;
+    border-radius: 30px;
+    background-color: #fff1d8;
+    color: #a98236;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
 }
 
-.saved-questions button {
-    color: #4285f4;
+/* ==========================
+   編集ボタン
+========================== */
+
+.edit-question-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 5px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #7896b5;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.edit-question-button svg {
+    width: 20px;
+    height: 20px;
+}
+
+.edit-question-button:hover {
+    background-color: #edf5ff;
+    color: #4389d8;
+}
+
+/* ==========================
+   ブックマークボタン
+========================== */
+
+.saved-questions td .unbookmark-button {
+    color: #ffc928;
     background: transparent;
     border: none;
     font-size: 29px;
@@ -258,23 +355,16 @@
     transition: transform 0.2s, color 0.2s;
 }
 
-.saved-questions button:hover {
-    color: #2369c5;
+.saved-questions td .unbookmark-button:hover {
+    color: #e6a800;
     transform: scale(1.12);
 }
 
 /* ==========================
-   削除列
+   削除ボタン
 ========================== */
 
-.my-questions th:last-child,
-.my-questions td:last-child {
-    width: 85px;
-    text-align: center;
-}
-
-/* ゴミ箱ボタン */
-.my-questions td button {
+.my-questions td .delete-button {
     display: inline-flex;
     justify-content: center;
     align-items: center;
@@ -288,15 +378,13 @@
     transition: background-color 0.2s, transform 0.2s;
 }
 
-/* ゴミ箱アイコン */
-.my-questions td button svg {
+.my-questions td .delete-button svg {
     width: 23px;
     height: 23px;
     stroke: #e47782;
 }
 
-/* カーソルを合わせたとき */
-.my-questions td button:hover {
+.my-questions td .delete-button:hover {
     background-color: #fff0f1;
     transform: scale(1.08);
 }
@@ -308,7 +396,7 @@
 .saved-questions .pagination,
 .my-questions .pagination {
     position: absolute;
-    bottom: 25px;
+    bottom: 18px;
     left: 0;
     right: 0;
     display: flex;
@@ -386,7 +474,7 @@
 }
 
 /* ==========================
-   質問の削除・解除モーダル
+   モーダル
 ========================== */
 
 .delete-modal[hidden] {
@@ -451,94 +539,8 @@
 }
 
 /* ==========================
-   画面幅が狭い場合
+   ログアウトボタン
 ========================== */
-
-@media screen and (max-width: 900px) {
-    .questions-container {
-        gap: 20px;
-        padding: 30px 20px;
-    }
-
-    .saved-questions,
-    .my-questions {
-        padding: 22px 15px 80px;
-    }
-
-    .saved-questions h2,
-    .my-questions h2 {
-        font-size: 19px;
-    }
-
-    .saved-questions th,
-    .saved-questions td,
-    .my-questions th,
-    .my-questions td {
-        font-size: 14px;
-        padding: 6px;
-    }
-
-    .saved-questions th:first-child,
-    .saved-questions td:first-child,
-    .my-questions th:first-child,
-    .my-questions td:first-child {
-        width: 95px;
-    }
-}
-
-@media screen and (max-width: 650px) {
-    .mypage-topbar {
-        padding: 0 15px;
-    }
-
-    .user-info {
-        gap: 15px;
-        font-size: 13px;
-    }
-
-    .app-logo {
-        font-size: 27px;
-    }
-
-    .questions-container {
-        flex-direction: column;
-        padding: 24px 14px;
-    }
-
-    .saved-questions,
-    .my-questions {
-        width: 100%;
-        min-height: 450px;
-    }
-}
-
-/* ==========================
-   カードの高さとページ移動
-========================== */
-
-.saved-questions,
-.my-questions {
-    height: 680px;
-    min-height: 800px;
-    padding-bottom: 0;
-    box-sizing: border-box;
-}
-
-/* ページ移動 */
-.saved-questions .pagination,
-.my-questions .pagination {
-    top: auto;
-    bottom: 18px;
-}
-
-/* 星を黄色にする */
-.saved-questions button {
-    color: #ffc928;
-}
-
-.saved-questions button:hover {
-    color: #e6a800;
-}
 
 .logout-button {
     background: none;
@@ -554,4 +556,71 @@
 
 .logout-button:hover {
     opacity: 0.7;
+}
+
+/* ==========================
+   画面幅が狭い場合
+========================== */
+
+@media screen and (max-width: 1100px) {
+    .questions-container {
+        gap: 12px;
+        padding: 30px 12px;
+    }
+
+    .saved-questions,
+    .my-questions {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 22px 12px 80px;
+    }
+
+    .saved-questions h2,
+    .my-questions h2 {
+        font-size: 18px;
+    }
+
+    .saved-questions th,
+    .saved-questions td,
+    .my-questions th,
+    .my-questions td {
+        font-size: 13px;
+        padding: 6px 4px;
+    }
+
+    /* 狭い画面でも両方の表の幅を統一 */
+
+    .saved-questions th:nth-child(1),
+    .saved-questions td:nth-child(1),
+    .my-questions th:nth-child(1),
+    .my-questions td:nth-child(1) {
+        width: 85px;
+    }
+
+    .saved-questions th:nth-child(3),
+    .saved-questions td:nth-child(3),
+    .my-questions th:nth-child(3),
+    .my-questions td:nth-child(3) {
+        width: 110px;
+    }
+
+    .saved-questions th:nth-child(4),
+    .saved-questions td:nth-child(4),
+    .my-questions th:nth-child(4),
+    .my-questions td:nth-child(4) {
+        width: 60px;
+    }
+
+    .saved-questions th:nth-child(5),
+    .saved-questions td:nth-child(5),
+    .my-questions th:nth-child(5),
+    .my-questions td:nth-child(5) {
+        width: 80px;
+    }
+
+    .answered-status,
+    .unanswered-status {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
 }

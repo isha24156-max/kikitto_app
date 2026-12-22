@@ -204,13 +204,18 @@
 
             <nav class="teacher-menu">
                 <button type="button" class="selected" data-view="unanswered">
-                未回答
+                    <span>未回答</span>
+                    <span class="question-count"><%= @unanswered_count %>件</span>
                 </button>
+
                 <button type="button" data-view="history">
-                回答履歴
+                    <span>回答履歴</span>
+                    <span class="question-count"><%= @history_count %>件</span>
                 </button>
+
                 <button type="button" data-view="all">
-                質問一覧
+                    <span>質問一覧</span>
+                    <span class="question-count"><%= @questions_count %>件</span>
                 </button>
             </nav>
 

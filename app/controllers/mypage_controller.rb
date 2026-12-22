@@ -15,7 +15,7 @@ class MypageController < ApplicationController
 
     # 自分のした質問
     my_questions = @user.questions
-      .includes(:grade_course_subject)
+      .includes(:grade_course_subject, :answers)
       .order(created_at: :desc)
 
     # ページ番号を取得
