@@ -1,0 +1,109 @@
+<div class="users-container">
+  <div class="page-header">
+    <h1>ユーザー一覧</h1>
+    <%= link_to '新規ユーザー登録', new_user_path, class: 'btn btn-primary' %>
+  </div>
+
+  <!-- 教師セクション -->
+  <section class="user-section">
+    <div class="section-header">
+      <h2>教師一覧</h2>
+      <span class="user-count"><%= @teachers.count %>名</span>
+    </div>
+
+    <% if @teachers.any? %>
+      <div class="table-wrapper">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>ID (メール)</th>
+              <th>氏名</th>
+              <th>パスワード</th>
+              <th class="col-action">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @teachers.each do |teacher| %>
+              <tr>
+                <td class="col-mail"><%= teacher.mail %></td>
+                <td class="col-name"><%= teacher.name %></td>
+                <td class="col-password">••••••••</td>
+                <td class="col-action"><%= link_to '詳細', teacher, class: 'btn btn-detail' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="empty-message">登録されている教師はいません。</p>
+    <% end %>
+  </section>
+
+  <!-- 生徒セクション -->
+  <section class="user-section">
+    <div class="section-header">
+      <h2>生徒一覧</h2>
+      <span class="user-count"><%= @students.count %>名</span>
+    </div>
+
+    <% if @students.any? %>
+      <div class="table-wrapper">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>ID (メール)</th>
+              <th>氏名</th>
+              <th>パスワード</th>
+              <th class="col-action">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @students.each do |student| %>
+              <tr>
+                <td class="col-mail"><%= student.mail %></td>
+                <td class="col-name"><%= student.name %></td>
+                <td class="col-password">••••••••</td>
+                <td class="col-action"><%= link_to '詳細', student, class: 'btn btn-detail' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="empty-message">登録されている生徒はいません。</p>
+    <% end %>
+  </section>
+
+  <!-- 未設定・その他（必要な場合） -->
+  <% if @others.present? && @others.any? %>
+    <section class="user-section">
+      <div class="section-header">
+        <h2>その他・未設定</h2>
+        <span class="user-count"><%= @others.count %>名</span>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="user-table">
+          <thead>
+            <tr>
+              <th>ID (メール)</th>
+              <th>氏名</th>
+              <th>パスワード</th>
+              <th class="col-action">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @others.each do |user| %>
+              <tr>
+                <td class="col-mail"><%= user.mail %></td>
+                <td class="col-name"><%= user.name %></td>
+                <td class="col-password">••••••••</td>
+                <td class="col-action"><%= link_to '詳細', user, class: 'btn btn-detail' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  <% end %>
+</div>

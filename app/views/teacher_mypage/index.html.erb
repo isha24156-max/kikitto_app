@@ -1,0 +1,284 @@
+
+<div class="teacher-mypage-container">
+
+    <!-- 上部の青いバー -->
+    <header class="teacher-topbar">
+        <%= link_to teacher_classroom_questions_path(
+            grade: @grade,
+            classroom: @classroom,
+            subject: @selected_subject_id
+        ), class: "back-button" do %>
+        ↩
+        <% end %>
+
+        <div class="teacher-user-info">
+            <span>ID：<%= current_user.mail %></span>
+            <span class="teacher-app-logo">Kikitto</span>
+        </div>
+    </header>
+
+    <!-- 左側の質問一覧と右側のメニュー -->
+    <div class="teacher-main">
+
+        
+        <main class="teacher-question-area">
+
+            <!-- 未回答 -->
+            <section class="teacher-question-view active" id="unanswered">
+                <h1>【未回答質問】</h1>
+
+                <table class="teacher-question-table unanswered-table">
+                <thead>
+                    <tr>
+                    <th>日付</th>
+                    <th>内容</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    <% if @unanswered_questions.present? %>
+                        <% @unanswered_questions.each do |question| %>
+                            <tr>
+                                <td><%= question.created_at.strftime("%Y/%m/%d") %></td>
+                                <td>
+                                    <%= link_to question.q_content,
+                                    new_answer_path(
+                                        question_id: question.id,
+                                        from: "unanswered",
+                                        grade: @grade,
+                                        classroom: @classroom,
+                                        subject_id: @selected_subject_id
+                                    ) %>
+                                </td>
+                            </tr>
+                        <% end %>
+                    <% else %>
+                        <tr class="no-questions-row">
+                            <td colspan="2">未回答の質問はありません</td>
+                        </tr>
+                    <% end %>
+                </tbody>
+
+                </table>
+            </section>
+
+            <!-- 回答履歴 -->
+            <section class="teacher-question-view" id="history" hidden>
+                <h1>【回答履歴】</h1>
+
+                <table class="teacher-question-table">
+                <thead>
+                    <tr>
+                    <th>日付</th>
+                    <th>内容</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    <% if @history_questions.present? %>
+                        <% @history_questions.each do |question| %>
+                            <tr>
+                                <td><%= question.created_at.strftime("%Y/%m/%d") %></td>
+                                <td>
+                                    <%= link_to question.q_content,
+                                    new_answer_path(
+                                        question_id: question.id,
+                                        from: "history",
+                                        grade: @grade,
+                                        classroom: @classroom,
+                                        subject_id: @selected_subject_id
+                                    ) %>
+                                </td>
+                            </tr>
+                        <% end %>
+                    <% else %>
+                        <tr class="no-questions-row">
+                            <td colspan="2">回答履歴はありません</td>
+                        </tr>
+                    <% end %>
+                </tbody>
+
+                </table>
+            </section>
+
+            <!-- 質問一覧 -->
+            <section class="teacher-question-view" id="all" hidden>
+                <h1>【質問一覧】</h1>
+
+                <table class="teacher-question-table">
+                <thead>
+                    <tr>
+                    <th>日付</th>
+                    <th>内容</th>
+                    <th>消去</th>
+                    </tr>
+                </thead>
+                
+                <tbody>
+                    <% if @questions.present? %>
+                        <% @questions.each do |question| %>
+                            <tr>
+                                <td><%= question.created_at.strftime("%Y/%m/%d") %></td>
+                                <td>
+                                    <%= link_to question.q_content,
+                                    new_answer_path(
+                                        question_id: question.id,
+                                        from: "all",
+                                        grade: @grade,
+                                        classroom: @classroom,
+                                        subject_id: @selected_subject_id
+                                    ) %>
+                                </td>
+
+                                <td>
+                                <button type="button"
+                                        class="teacher-delete-button"
+                                        data-question-id="<%= question.id %>"
+                                        aria-label="質問を削除">
+
+                                    <svg xmlns="http://www.w3.org/2000/svg"
+                                        width="28" height="28"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="red"
+                                        stroke-width="1.8"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M3 6h18"/>
+                                        <path d="M8 6V4h8v2"/>
+                                        <path d="M19 6l-1 14H6L5 6"/>
+                                        <path d="M10 11v5M14 11v5"/>
+                                    </svg>
+                                </button>
+                                </td>
+
+                            </tr>
+                        <% end %>
+                    <% else %>
+                        <tr class="no-questions-row">
+                            <td colspan="3">質問はありません</td>
+                        </tr>
+                    <% end %>
+                </tbody>
+
+                </table>
+            </section>
+
+            <!-- ページ切り替え -->
+            <nav class="teacher-pagination" aria-label="ページ切り替え">
+                <button type="button" id="teacher-prev" disabled>◁</button>
+                <div id="teacher-page-numbers"></div>
+                <button type="button" id="teacher-next" disabled>▷</button>
+            </nav>
+
+        </main>
+
+
+        <aside class="teacher-sidebar">
+
+            <div class="teacher-subject-select">
+                <label for="teacher-subject">教科変更</label>
+
+                <%= form_with url: teacher_mypage_index_path,
+                            method: :get,
+                            local: true do %>
+
+                <%= hidden_field_tag :grade, @grade %>
+                <%= hidden_field_tag :classroom, @classroom %>
+
+                <%= select_tag :subject_id,
+                    options_from_collection_for_select(
+                        @subjects,
+                        :id,
+                        :subject_name,
+                        @selected_subject_id
+                    ),
+                    {
+                        id: "teacher-subject",
+                        include_blank: "教科を選択",
+                        onchange: "this.form.submit()"
+                    } %>
+
+                <% end %>
+            </div>
+
+            <nav class="teacher-menu">
+                <button type="button" class="selected" data-view="unanswered">
+                未回答
+                </button>
+                <button type="button" data-view="history">
+                回答履歴
+                </button>
+                <button type="button" data-view="all">
+                質問一覧
+                </button>
+            </nav>
+
+            <div class="teacher-logout-area">
+                <%= button_to logout_path,
+                    method: :delete,
+                    class: "logout-button",
+                    form: { id: "logout-form" } do %>
+
+                    <span>ログアウト</span>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20" height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M10 17l5-5-5-5"/>
+                        <path d="M15 12H3"/>
+                        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>
+                    </svg>
+                <% end %>
+            </div>
+
+        </aside>
+    </div>
+</div>
+
+<div id="teacher-delete-modal"
+        class="delete-modal"
+        hidden>
+
+    <div class="delete-modal-content">
+        <p>本当に<br>この質問を削除しますか</p>
+
+        <div class="delete-modal-buttons">
+
+            <button type="button" id="teacher-cancel-delete">
+                キャンセル
+            </button>
+
+            <%= form_with url: teacher_mypage_question_path(id: 0),
+                            method: :delete,
+                            id: "teacher-delete-form" do %>
+                <button type="submit" class="confirm-delete">
+                    削除
+                </button>
+            <% end %>
+
+        </div>
+    </div>
+</div>
+
+<div id="logout-modal" class="delete-modal" hidden>
+    <div class="delete-modal-content">
+        <p>ログアウトしますか？</p>
+
+        <div class="delete-modal-buttons">
+            <button type="button" id="cancel-logout">
+                キャンセル
+            </button>
+
+            <button type="button"
+                    id="confirm-logout"
+                    class="confirm-delete">
+                ログアウト
+            </button>
+        </div>
+    </div>
+</div>

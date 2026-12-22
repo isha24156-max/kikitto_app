@@ -1,0 +1,11 @@
+<% content_for :title, "New user" %>
+
+<div class="auth-container">
+  <h1>Kikitto</h1>
+
+  <%= render "form", user: @user %>
+
+  <div class="secondary-action">
+    <%= link_to "ログイン画面に戻る", login_path, class: "btn-link" %>
+  </div>
+</div>
