@@ -28,6 +28,10 @@ class TeacherMypageController < ApplicationController
       .where(answers: { user_id: current_user.id })
       .distinct
       .order(created_at: :desc)
+
+      @unanswered_count = @unanswered_questions.count
+      @history_count = @history_questions.count
+      @questions_count = @questions.count
   end
 
   def destroy_question
